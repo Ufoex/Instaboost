@@ -1,3 +1,25 @@
+## Instaboost v1.0.14
+
+<!-- lang:en -->
+### What's new
+
+- **Big performance improvement in reels.** Swiping between reels is now done by the browser itself, the way Facebook's viewer works, instead of by Instagram's page code on every frame. In our tests the frames that dropped while swiping went from about 4 % to under 1 %, and the reel starts moving as soon as you lift your finger.
+- The download button now pulses while the file is being saved, so you can tell it is working. With a post of several photos or videos it keeps pulsing until the last one is saved.
+- A turning circle shows at the bottom while the next reels are loading at the end of the list, and the view no longer jumps back a reel when they arrive.
+- The fade between reels is back: the reel that goes away darkens and the new one appears from dark.
+- With a reel paused, the bar with the time, the seek bar and the full screen button now stays inside that reel and goes away with it, instead of coming and going on every change of reel.
+- The reels settings have a new option, "Smooth reel scrolling" (on by default), to go back to Instagram's own scrolling.
+
+<!-- lang:es -->
+### Novedades
+
+- **Gran mejora de rendimiento en los reels.** Cambiar de reel ahora lo hace el propio navegador, como el visor de Facebook, en lugar del código de la página de Instagram en cada frame. En nuestras pruebas, los frames que se perdían al deslizar pasaron de cerca del 4 % a menos del 1 %, y el reel empieza a moverse en cuanto levantas el dedo.
+- El botón de descargar ahora pulsa mientras se guarda el archivo, para que se note que está trabajando. En una publicación con varias fotos o vídeos sigue pulsando hasta guardar el último.
+- Un círculo giratorio aparece abajo mientras se cargan los siguientes reels al final de la lista, y la vista ya no retrocede un reel cuando llegan.
+- Vuelve el fundido entre reels: el que se va se oscurece y el nuevo aparece desde oscuro.
+- Con un reel en pausa, la barra con el tiempo, la barra de progreso y el botón de pantalla completa se queda dentro de ese reel y se va con él, en lugar de aparecer y desaparecer en cada cambio de reel.
+- Los ajustes de reels tienen una opción nueva, "Desplazamiento fluido de reels" (activada por defecto), para volver al desplazamiento propio de Instagram.
+
 ## Instaboost v1.0.13
 
 <!-- lang:en -->
