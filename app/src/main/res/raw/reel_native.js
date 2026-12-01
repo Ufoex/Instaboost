@@ -27,7 +27,7 @@
   strip.id = 'ib-nsync';
   // inside the container: Instagram listens to the pointer events of the container, not the page's
   const mount = () => { if (sc && strip.parentElement !== sc) sc.appendChild(strip); };
-  let sc = null, syncing = false, placed = false;
+  let sc = null, syncing = false, placed = false, lastTop = 0, lastMut = 0, restoreTo = null, restoreAt = 0;
 
   const items = () => (sc ? [...sc.children].filter(c => c !== strip) : []);
   const H = () => sc.clientHeight || innerHeight;
@@ -46,6 +46,14 @@
   };
   const place = () => items().forEach((c, i) => { const t = i * 100 + '%'; if (c.style.top !== t) c.style.setProperty('top', t, 'important'); });
   const align = (i) => { sc.scrollTo({ top: i * H(), behavior: 'instant' }); };
+  // When Instagram swaps the "loading" placeholder after the last reel for the reels that arrived, the container is for a
+  // moment shorter than where the view is, and the browser cuts the scroll position back: the view lands on the old last
+  // reel and does not go down. The position is put back as soon as the container is long enough again.
+  const tryRestore = () => {
+    if (restoreTo === null) return;
+    if (Date.now() - restoreAt > 4000) { restoreTo = null; return; }
+    if (sc.scrollHeight - sc.clientHeight >= restoreTo - 1) { sc.scrollTo({ top: restoreTo, behavior: 'instant' }); restoreTo = null; }
+  };
 
   const find = () => {
     const first = document.querySelector('.vertically-snappable');
@@ -60,9 +68,14 @@
     sc = el; syncing = false; placed = false;
     sc.classList.add('ib-nsc');
     place();
-    new MutationObserver(place).observe(sc, { childList: true });
+    new MutationObserver(() => { place(); lastMut = Date.now(); tryRestore(); }).observe(sc, { childList: true });
     let t = 0;
-    sc.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(rest, 140); }, { passive: true });
+    sc.addEventListener('scroll', () => {
+      const top = sc.scrollTop;
+      if (!touching && restoreTo === null && Date.now() - lastMut < 200 && top < lastTop - 1) { restoreTo = lastTop; restoreAt = Date.now(); tryRestore(); }   // cut back by a re-render
+      else if (restoreTo === null) lastTop = top;
+      clearTimeout(t); t = setTimeout(rest, 140);
+    }, { passive: true });
     sc.addEventListener('scrollend', rest, { passive: true });
   };
 
@@ -74,28 +87,32 @@
   const lag = () => { const g = igIdx(); return g < 0 ? 0 : Math.abs(visIdx() - g); };
   const arm = (ms) => { if (pending) return; pending = true; timer = setTimeout(() => { pending = false; sync(); }, ms); };
   const disarm = () => { clearTimeout(timer); pending = false; };
+  // Almost at rest: with flicks one after another the scroll never stops exactly, the next finger lands a few pixels short
+  const nearRest = () => { const r = sc.scrollTop / H(); return Math.abs(r - Math.round(r)) < 0.1; };
   const rest = () => {
-    if (!sc || syncing || touching || !window.InstaboostPage || !lag()) return;
-    const r = sc.scrollTop / H();
-    if (Math.abs(r - Math.round(r)) > 0.02) return;                                     // still moving between two reels
+    if (!sc || syncing || touching || !window.InstaboostPage || !lag() || !nearRest()) return;
     arm(lag() >= 3 ? 0 : IDLE);
   };
   const sync = async () => {
     if (!sc || syncing || !lag()) return;
     if (touching) { arm(150); return; }
     syncing = true;
+    const started = Date.now();
     mount();
     strip.classList.add('on');
     try {
-      for (let n = 0; n < 4 && !touching; n++) {
+      for (let n = 0; n < 24 && !touching; n++) {
+        if (!nearRest()) { await new Promise(r => setTimeout(r, 40)); n--; if (Date.now() - started > 4000) break; continue; }
         const v = visIdx(), g = igIdx();
         if (g < 0 || v === g) break;
         window.InstaboostPage.postMessage(JSON.stringify({ call: 'swipe', dir: v > g ? 1 : -1, fast: true, x: 0.01 }));
         const t0 = Date.now();
         while (igIdx() === g && Date.now() - t0 < 700) await new Promise(r => setTimeout(r, 25));
         if (igIdx() === g) {                                                            // Instagram did not take it
-          // twice in a row: the view goes to Instagram's reel instead, so what plays is what is shown
-          if (++refused >= 2) { refused = 0; if (g >= 0) align(g); }
+          // It is behind the view (e.g. the reels after the last one are still loading): the view stays where the
+          // finger left it and the sync is tried again later. Ahead of the view, twice in a row: the view goes to
+          // Instagram's reel instead, so what plays is what is shown.
+          if (g > v && ++refused >= 2) { refused = 0; align(g); }
           break;
         }
         refused = 0;
@@ -114,6 +131,7 @@
     if (sc && !sc.isConnected) sc = null;
     if (!sc) { const el = find(); if (el) attach(el); return; }
     if (syncing) return;
+    tryRestore();
     rest();                                                                             // catches up when nothing else asked for it
     // once, when the viewer opens: a reel opened from the feed is not always the first one
     if (!placed) { const g = igIdx(); if (g >= 0) { placed = true; if (g > 0) align(g); } }
