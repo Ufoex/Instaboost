@@ -19,6 +19,11 @@
   css.textContent =
     '.ib-nsc{touch-action:pan-y !important;scroll-snap-type:y mandatory !important;overscroll-behavior:contain !important;scrollbar-width:none !important}' +
     '.ib-nsc>*:not(#ib-nsync){transform:none !important;scroll-snap-align:start !important;scroll-snap-stop:always !important}' +
+    // Fade between reels, the curve the old viewer had: the reel on screen is at full brightness, one going away or coming
+    // in is darker the further it is (0 when it is just entering or leaving). It follows the scroll position, so the
+    // browser works it out with the scroll itself, off the main thread. progress 0 = entering at the bottom, 50% = in place.
+    '@supports (animation-timeline:view()){.ib-nsc>.vertically-snappable{animation-name:ib-nfade;animation-duration:auto;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:view(block)}}' +
+    '@keyframes ib-nfade{0%{opacity:0}25%{opacity:.41}50%{opacity:1}75%{opacity:.41}100%{opacity:0}}' +
     '#ib-nsync{position:fixed;left:0;top:0;bottom:0;width:18px;z-index:2147483000;touch-action:none;pointer-events:none;background:transparent}' +
     '#ib-nsync.on{pointer-events:auto}' +
     // "loading more reels": a small circle turning at the bottom, over a dark disc so it reads on any video
