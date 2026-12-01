@@ -60,12 +60,24 @@
     return c && c.length ? { url: c[0].url, mime: 'image/jpeg' } : null;
   };
 
-  let busy = false;
+  // The button pulses from the tap until the app says every file is saved (or failed): window.__ibDownloadDone, called by
+  // DownloadBridge once per file. The timeout is only a safety net for a save that never reports back.
+  let busy = false, pending = 0, busyTimer = 0;
+  const endBusy = () => {
+    clearTimeout(busyTimer);
+    pending = 0;
+    const b = document.getElementById(BTN_ID);
+    if (b) b.classList.remove('ib-busy');
+  };
+  window.__ibDownloadDone = () => { if (--pending <= 0) endBusy(); };
   const download = async () => {
-    if (busy) return;
+    if (busy || pending > 0) return;
     const id = targetId();
     if (!id) return dlCall('toast', 'Nothing to download here');
     busy = true;
+    btn.classList.add('ib-busy');
+    clearTimeout(busyTimer);
+    busyTimer = setTimeout(endBusy, 120000);
     try {
       const res = await fetch('/api/v1/media/' + id + '/info/', {
         credentials: 'include',
@@ -76,8 +88,10 @@
       if (!item) throw new Error('no media');
       const files = (item.carousel_media || [item]).map(best).filter(Boolean);
       if (!files.length) throw new Error('no media');
+      pending = files.length;
       files.forEach(f => dlCall('downloadUrl', JSON.stringify(f.mime === 'video/mp4' ? { progressive: [f.url] } : [f.url]), f.mime));
     } catch (e) {
+      endBusy();
       dlCall('toast', 'Download failed: ' + (e && e.message || e));
     } finally {
       busy = false;
@@ -92,6 +106,11 @@
     'background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:0';
   btn.addEventListener('click', (e) => { e.stopPropagation(); download(); });
   document.body.appendChild(btn);
+  // While it saves: the button pulses (it shrinks a little and turns Instagram pink) and takes no taps.
+  const css = document.createElement('style');
+  css.textContent = '#' + BTN_ID + '.ib-busy{animation:ib-dl-busy .9s ease-in-out infinite;pointer-events:none}' +
+    '@keyframes ib-dl-busy{0%,100%{transform:scale(1);background-color:rgba(0,0,0,.6)}50%{transform:scale(.84);background-color:rgba(225,48,108,.92)}}';
+  document.head.appendChild(css);
 
   // On posts and stories it floats at the bottom right, clear of the tab bar. On reels it joins the other reel
   // buttons: reel_controls.js lays them out in a column, lets you move them (hold one) and keeps

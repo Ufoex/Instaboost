@@ -77,7 +77,10 @@ fun downloadMimeType(mimeType: String): String? {
  * limits what is saved to photos and videos from Facebook's hosts.
  */
 fun installDownloadBridge(webView: WebView, context: Context) {
-    val bridge = DownloadBridge(context)
+    // The page's download button pulses until each file is saved (or failed): download_content.js, __ibDownloadDone
+    val bridge = DownloadBridge(context) {
+        webView.post { webView.evaluateJavascript("window.__ibDownloadDone && window.__ibDownloadDone()", null) }
+    }
     if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
         webView.addJavascriptInterface(bridge, "DownloadBridge")
         return
@@ -98,7 +101,7 @@ fun installDownloadBridge(webView: WebView, context: Context) {
     }
 }
 
-class DownloadBridge(private val context: Context) {
+class DownloadBridge(private val context: Context, private val onFinished: () -> Unit = {}) {
     @JavascriptInterface
     @Suppress("unused")
     fun toast(message: String) {
@@ -110,7 +113,7 @@ class DownloadBridge(private val context: Context) {
     @JavascriptInterface
     @Suppress("unused")
     fun downloadUrl(raw: String, mimeType: String) {
-        if (downloadMimeType(mimeType) == null) return
+        if (downloadMimeType(mimeType) == null) { onFinished(); return }
         Thread {
             runCatching {
                 val candidates = parseCandidateUrls(raw)
@@ -189,7 +192,9 @@ class DownloadBridge(private val context: Context) {
                         Toast.LENGTH_SHORT
                     ).show()
                 }
+                onFinished()
             }.onFailure {
+                onFinished()
                 Handler(Looper.getMainLooper()).post {
                     Toast.makeText(
                         context,
