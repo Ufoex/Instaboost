@@ -92,7 +92,7 @@
     const SKIP_NEXT = 'M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z';
     // Resize option from the settings (prepended by the app): off = no fit button and no resizing.
     const FIT = !!(window.__mbReel && window.__mbReel.fit);
-    let hideBtn, fitBtn, autoBtn, audioBtn, hideOn = false, fit = null, hasMarks = false, offAt = 0, lastV = null, lastMark = 0;
+    let animT, hideBtn, fitBtn, autoBtn, audioBtn, hideOn = false, fit = null, hasMarks = false, offAt = 0, lastV = null, lastMark = 0;
 
     // Centre-screen feedback: the icon of the option that was just toggled, fading out in ~1 s.
     // A slash over it means "off".
@@ -122,9 +122,10 @@
     const style = document.createElement('style');
     style.textContent = 'html.mb-hide-reel-ui [data-mb-hid]{opacity:0 !important;pointer-events:none !important}' +
         'html.mb-hide-reel-ui [data-mb-fade]{opacity:0 !important}' +
-        // fade / slide when hiding and showing; the marks stay ~0.45 s after showing so the way back animates too
-        '[data-mb-hid],[data-mb-fade]{transition:opacity .3s ease}' +
-        '[data-mb-scale]{transition:transform .3s ease}' +
+        // fade / slide only while the user taps the eye (html.mb-hide-anim); a reel arriving with hide on is
+        // marked after it mounts, and animating that mark would show its icons fading out for 0.3 s
+        'html.mb-hide-anim [data-mb-hid],html.mb-hide-anim [data-mb-fade]{transition:opacity .3s ease}' +
+        'html.mb-hide-anim [data-mb-scale]{transition:transform .3s ease}' +
         'html.mb-hide-reel-ui [data-mb-scale]{transform:translate(var(--mb-x,0px),var(--mb-y,0px)) scale(var(--mb-k,1)) !important;transform-origin:50% 0 !important}' +
         // desktop: Facebook's fixed header would sit over the enlarged video
         'html.mb-hide-reel-ui div[role="banner"]{opacity:0 !important;pointer-events:none !important}' +
@@ -455,7 +456,10 @@
         hideBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             hideOn = !hideOn;
-            document.documentElement.classList.toggle('mb-hide-reel-ui', hideOn);
+            const root = document.documentElement;
+            root.classList.add('mb-hide-anim');
+            clearTimeout(animT); animT = setTimeout(() => root.classList.remove('mb-hide-anim'), 700);
+            root.classList.toggle('mb-hide-reel-ui', hideOn);
             hideBtn.innerHTML = svg(hideOn ? EYE : EYE_OFF);
             hideBtn.style.opacity = hideOn ? '0.35' : '1';
             flash(hideOn ? EYE_OFF : EYE, false);
