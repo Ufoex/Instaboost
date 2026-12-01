@@ -28,6 +28,7 @@ import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.REEL_BACKGROU
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.REEL_CONTROLS
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.REEL_FIT
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.REEL_GESTURES
+import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.REEL_NATIVE_SCROLL
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.REEL_HOLD_RATE
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.REEL_SKIP_SECONDS
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.REMOVE_ADS
@@ -47,7 +48,7 @@ import org.json.JSONObject
 private val BOOLEAN_KEYS = listOf(
     REMOVE_ADS, ENABLE_DOWNLOAD_CONTENT, ENABLE_COPY_TO_CLIPBOARD, DESKTOP_LAYOUT, HIDE_NAV_BAR,
     NOTIFY_POLL, IMMERSIVE_MODE, STICKY_NAVBAR, AUTO_SCROLL_REELS, REEL_BACKGROUND_AUDIO,
-    AUTO_UPDATE_CHECK, REEL_CONTROLS, REEL_GESTURES, REEL_FIT, COLLAPSING_TOOLBAR, PINCH_TO_ZOOM,
+    AUTO_UPDATE_CHECK, REEL_CONTROLS, REEL_GESTURES, REEL_NATIVE_SCROLL, REEL_FIT, COLLAPSING_TOOLBAR, PINCH_TO_ZOOM,
     MATERIAL_YOU, AMOLED_BLACK, HIDE_STORIES, HIDE_GROUPS, BRAVE_BLOCK_LIST, MESSAGES_DESKTOP, PIP_ENABLED, PIP_LOCKSCREEN_AUDIO,
     OPEN_LINKS_IN_TAB, APP_LOCK,
 )

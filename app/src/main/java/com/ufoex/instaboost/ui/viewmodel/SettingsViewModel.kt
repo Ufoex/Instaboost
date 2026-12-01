@@ -28,6 +28,7 @@ import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.COLLAPSING_TO
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.REEL_BACKGROUND_AUDIO
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.REEL_CONTROLS
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.REEL_GESTURES
+import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.REEL_NATIVE_SCROLL
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.KEEP_SCREEN_ON
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.APP_LOCK
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.OPEN_LINKS_IN_TAB
@@ -116,6 +117,11 @@ class SettingsViewModel(
     val reelControls = dataStore.reelControls.stateIn(
         scope = viewModelScope,
         initialValue = initialPrefs[REEL_CONTROLS] ?: true,
+        started = SharingStarted.WhileSubscribed()
+    )
+    val reelNativeScroll = dataStore.reelNativeScroll.stateIn(
+        scope = viewModelScope,
+        initialValue = initialPrefs[REEL_NATIVE_SCROLL] ?: true,
         started = SharingStarted.WhileSubscribed()
     )
     val reelGestures = dataStore.reelGestures.stateIn(
@@ -289,6 +295,7 @@ class SettingsViewModel(
     }
 
     fun setReelGestures(v: Boolean) { viewModelScope.launch { dataStore.setReelGestures(v) } }
+    fun setReelNativeScroll(v: Boolean) { viewModelScope.launch { dataStore.setReelNativeScroll(v) } }
     fun setAppLock(v: Boolean) { viewModelScope.launch { dataStore.setAppLock(v) } }
     fun setTextZoom(v: Int) { viewModelScope.launch { dataStore.setTextZoom(v) } }
     fun setOpenLinksInTab(v: Boolean) { viewModelScope.launch { dataStore.setOpenLinksInTab(v) } }

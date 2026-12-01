@@ -137,6 +137,7 @@ fun SettingsContent(
     val collapsingToolbar = viewModel.collapsingToolbar.collectAsState()
     val reelControls = viewModel.reelControls.collectAsState()
     val reelGestures = viewModel.reelGestures.collectAsState()
+    val reelNativeScroll = viewModel.reelNativeScroll.collectAsState()
     val reelFit = viewModel.reelFit.collectAsState()
     val reelHoldRate = viewModel.reelHoldRate.collectAsState()
     val reelSkipSeconds = viewModel.reelSkipSeconds.collectAsState()
@@ -422,6 +423,13 @@ fun SettingsContent(
                     supportingText = stringResource(R.string.reel_fit_desc),
                     isActive = reelFit.value,
                     onClick = { viewModel.setReelFit(!reelFit.value) }
+                ) else null,
+                if (reelControls.value) SettingsItem(
+                    icon = Icons.Outlined.Speed,
+                    title = stringResource(R.string.reel_native_scroll_title),
+                    supportingText = stringResource(R.string.reel_native_scroll_desc),
+                    isActive = reelNativeScroll.value,
+                    onClick = { viewModel.setReelNativeScroll(!reelNativeScroll.value) }
                 ) else null,
                 if (reelControls.value) SettingsItem(
                     icon = Icons.Outlined.Speed,

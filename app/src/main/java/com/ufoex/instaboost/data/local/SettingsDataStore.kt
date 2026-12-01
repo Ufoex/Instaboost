@@ -32,6 +32,7 @@ class SettingsDataStore(private val context: Context) {
         val NOTIFICATIONS_ASKED = booleanPreferencesKey("notifications_asked")
         val REEL_CONTROLS = booleanPreferencesKey("reel_controls")
         val REEL_GESTURES = booleanPreferencesKey("reel_gestures")
+        val REEL_NATIVE_SCROLL = booleanPreferencesKey("reel_native_scroll")
         val REEL_FIT = booleanPreferencesKey("reel_fit")
         val REEL_HOLD_RATE = floatPreferencesKey("reel_hold_rate")
         val REEL_SKIP_SECONDS = intPreferencesKey("reel_skip_seconds")
@@ -146,6 +147,9 @@ class SettingsDataStore(private val context: Context) {
     suspend fun setReelControls(reelControls: Boolean) {
         context.dataStore.edit { it[REEL_CONTROLS] = reelControls }
     }
+
+    val reelNativeScroll = context.dataStore.data.map { it[REEL_NATIVE_SCROLL] ?: true }
+    suspend fun setReelNativeScroll(v: Boolean) { context.dataStore.edit { it[REEL_NATIVE_SCROLL] = v } }
 
     val reelGestures = context.dataStore.data.map { it[REEL_GESTURES] ?: false }
     suspend fun setReelGestures(v: Boolean) { context.dataStore.edit { it[REEL_GESTURES] = v } }

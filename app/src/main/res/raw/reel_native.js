@@ -1,0 +1,121 @@
+// Native reel scrolling. Instagram's reels viewer keeps its list at scrollTop 0 and moves every reel with a transform
+// written by its own JavaScript on each frame, from pointer events (touch-action: none). Any stall of the main thread
+// stalls the swipe. Facebook's viewer is a plain scroll container with scroll-snap, moved by the browser's compositor.
+// This does the same here: the reels are laid out one under the other in the container (Instagram's transforms are
+// cancelled), the container scrolls and snaps by itself, and Instagram is told afterwards which reel is on screen.
+//  - Instagram only accepts a change of reel from trusted pointer events, so after the scroll comes to rest the app makes
+//    a very short swipe with real touches (the 'swipe' bridge call, fast) along the left edge of the screen, where a thin
+//    strip that takes no panning (touch-action: none) is switched on for it: the container is not touched, so it keeps
+//    its scroll and its snap, and a flick can start again at any moment.
+//  - Instagram plays the reel that is visible by itself; the address, the loading of more reels and the ad logic follow
+//    Instagram's own idea of the current reel, which is what that swipe updates.
+//  - reel_transition.js leaves its own motion (fade, no-lag, sensitivity) to this when window.__igNativeReels is set.
+(function() {
+  if (window.__igNativeReels) return;
+  if (window.isDesktopMode && window.isDesktopMode()) return;                          // the desktop layout has no such container
+  window.__igNativeReels = true;
+
+  const css = document.createElement('style');
+  css.textContent =
+    '.ib-nsc{touch-action:pan-y !important;scroll-snap-type:y mandatory !important;overscroll-behavior:contain !important;scrollbar-width:none !important}' +
+    '.ib-nsc>*:not(#ib-nsync){transform:none !important;scroll-snap-align:start !important;scroll-snap-stop:always !important}' +
+    '#ib-nsync{position:fixed;left:0;top:0;bottom:0;width:18px;z-index:2147483000;touch-action:none;pointer-events:none;background:transparent}' +
+    '#ib-nsync.on{pointer-events:auto}';
+  (document.head || document.documentElement).appendChild(css);
+
+  const strip = document.createElement('div');
+  strip.id = 'ib-nsync';
+  // inside the container: Instagram listens to the pointer events of the container, not the page's
+  const mount = () => { if (sc && strip.parentElement !== sc) sc.appendChild(strip); };
+  let sc = null, syncing = false, placed = false;
+
+  const items = () => (sc ? [...sc.children].filter(c => c !== strip) : []);
+  const H = () => sc.clientHeight || innerHeight;
+  const visIdx = () => Math.round(sc.scrollTop / H());
+  // Instagram's own current reel: the loaded reel whose transform is zero (a placeholder that is not loaded yet can have
+  // no transform either, so it does not count). -1 while Instagram is between two reels.
+  const igIdx = () => {
+    const ch = items();
+    for (let i = 0; i < ch.length; i++) {
+      if (!ch[i].classList.contains('vertically-snappable')) continue;
+      const t = ch[i].style.transform;
+      const m = /translate3d\(\s*0(?:px)?,\s*(-?[\d.]+)px/.exec(t);
+      if (t === 'none' || (m && Math.abs(+m[1]) < 1)) return i;
+    }
+    return -1;
+  };
+  const place = () => items().forEach((c, i) => { const t = i * 100 + '%'; if (c.style.top !== t) c.style.setProperty('top', t, 'important'); });
+  const align = (i) => { sc.scrollTo({ top: i * H(), behavior: 'instant' }); };
+
+  const find = () => {
+    const first = document.querySelector('.vertically-snappable');
+    if (!first) return null;
+    for (let p = first.parentElement; p && p !== document.body; p = p.parentElement) {
+      if (/auto|scroll/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight + 50) return first.parentElement === p ? p : null;
+    }
+    return null;
+  };
+
+  const attach = (el) => {
+    sc = el; syncing = false; placed = false;
+    sc.classList.add('ib-nsc');
+    place();
+    new MutationObserver(place).observe(sc, { childList: true });
+    let t = 0;
+    sc.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(rest, 140); }, { passive: true });
+    sc.addEventListener('scrollend', rest, { passive: true });
+  };
+
+  // The scroll has come to rest on a reel. Instagram is told with a short real swipe (~40 ms), one reel at a time, as soon
+  // as the finger is away. Two touch sequences at once corrupt each other, so a flick that starts during that swipe is
+  // lost: it is made right at rest, when someone who swipes steadily is still waiting for the next reel to play.
+  const IDLE = 60;
+  let touching = false, timer = 0, pending = false, refused = 0;
+  const lag = () => { const g = igIdx(); return g < 0 ? 0 : Math.abs(visIdx() - g); };
+  const arm = (ms) => { if (pending) return; pending = true; timer = setTimeout(() => { pending = false; sync(); }, ms); };
+  const disarm = () => { clearTimeout(timer); pending = false; };
+  const rest = () => {
+    if (!sc || syncing || touching || !window.InstaboostPage || !lag()) return;
+    const r = sc.scrollTop / H();
+    if (Math.abs(r - Math.round(r)) > 0.02) return;                                     // still moving between two reels
+    arm(lag() >= 3 ? 0 : IDLE);
+  };
+  const sync = async () => {
+    if (!sc || syncing || !lag()) return;
+    if (touching) { arm(150); return; }
+    syncing = true;
+    mount();
+    strip.classList.add('on');
+    try {
+      for (let n = 0; n < 4 && !touching; n++) {
+        const v = visIdx(), g = igIdx();
+        if (g < 0 || v === g) break;
+        window.InstaboostPage.postMessage(JSON.stringify({ call: 'swipe', dir: v > g ? 1 : -1, fast: true, x: 0.01 }));
+        const t0 = Date.now();
+        while (igIdx() === g && Date.now() - t0 < 700) await new Promise(r => setTimeout(r, 25));
+        if (igIdx() === g) {                                                            // Instagram did not take it
+          // twice in a row: the view goes to Instagram's reel instead, so what plays is what is shown
+          if (++refused >= 2) { refused = 0; if (g >= 0) align(g); }
+          break;
+        }
+        refused = 0;
+      }
+    } finally {
+      await new Promise(r => setTimeout(r, 30));
+      strip.classList.remove('on');
+      syncing = false;
+    }
+  };
+  addEventListener('touchstart', () => { touching = true; if (!syncing) disarm(); }, { capture: true, passive: true });
+  ['touchend', 'touchcancel'].forEach(n => addEventListener(n, () => { touching = false; }, { capture: true, passive: true }));
+
+  setInterval(() => {
+    if (!/^\/(reels?|videos)\//.test(location.pathname) && !document.querySelector('.vertically-snappable')) return;
+    if (sc && !sc.isConnected) sc = null;
+    if (!sc) { const el = find(); if (el) attach(el); return; }
+    if (syncing) return;
+    rest();                                                                             // catches up when nothing else asked for it
+    // once, when the viewer opens: a reel opened from the feed is not always the first one
+    if (!placed) { const g = igIdx(); if (g >= 0) { placed = true; if (g > 0) align(g); } }
+  }, 120);
+})();

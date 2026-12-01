@@ -1350,6 +1350,7 @@ fun InstaboostWebView(
             }
             mainWebView = webView
             com.ufoex.instaboost.utils.DebugHooks.webView = java.lang.ref.WeakReference(webView)
+            com.ufoex.instaboost.utils.trackRealTouches(webView)
             // Instagram plays a reel only while its page has the focus (document.hasFocus()); without it
             // every reel that lands is paused again at 0:00. Give the WebView the input focus.
             webView.isFocusable = true
@@ -1378,7 +1379,7 @@ fun InstaboostWebView(
                         pip = PipBridge(onVideoPlayingChanged, onPipPageVisible),
                         clipboard = ClipboardBridge(context),
                         bgAudio = (this as? BackgroundAudioWebView)?.Bridge(),
-                        swipe = { dir -> swipeView(this, dir > 0) },
+                        swipe = { dir, fast, x -> swipeView(this, dir > 0, fast, x) },
                         share = { link ->
                             // Called on the UI thread; the clean link goes to Android's share sheet.
                             val clean = fbRedirectSanitizer(link)

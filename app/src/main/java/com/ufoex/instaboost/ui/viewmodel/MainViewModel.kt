@@ -50,6 +50,8 @@ class MainViewModel(
             Script(settings.stickyNavbar.value, R.raw.sticky_navbar, "sticky_navbar.js"),
             Script(settings.reelControls.value, R.raw.reel_controls, "reel_controls.js"),
             Script(settings.reelControls.value && settings.reelGestures.value, R.raw.reel_gestures, "reel_gestures.js"),
+            // Before reel_transition.js: it looks for window.__igNativeReels when it loads.
+            Script(settings.reelControls.value && settings.reelNativeScroll.value, R.raw.reel_native, "reel_native.js"),
             Script(settings.reelControls.value, R.raw.reel_transition, "reel_transition.js"),
             Script(settings.reelControls.value, R.raw.reel_tap_pause, "reel_tap_pause.js"),
             Script(settings.reelBackgroundAudio.value, R.raw.reel_bg_audio, "reel_bg_audio.js"),

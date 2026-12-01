@@ -103,6 +103,8 @@
     <string name="share_title">Send with…</string>\n    <string name="share_in_messages">Messages (in this app)</string>\n    <string name="share_in_messenger_app">Instagram app</string>\n    <string name="share_on_facebook">Post on Instagram</string>\n    <string name="share_cancel">Cancel</string>\n    <string name="share_pick_chat">Choose a chat to send this</string>\n    <plurals name="share_files">\n        <item quantity="one">%d file</item>\n        <item quantity="other">%d files</item>\n    </plurals>\n    <string name="use_external_messenger_title">Use an external Instagram app</string>
     <string name="use_external_messenger_desc">Off: Messages opens inside this app. On: Messages and anything shared here goes to the Instagram app you choose</string>
     <string name="messenger_none_installed">No compatible Instagram app is installed</string>
+    <string name="reel_native_scroll_title">Smooth reel scrolling</string>
+    <string name="reel_native_scroll_desc">The browser scrolls the reels itself, like Facebook\'s viewer, so changing reel is smoother. Turn it off to go back to Instagram\'s own scrolling</string>
     <string name="reel_gestures_title">Reel gestures</string>
     <string name="reel_gestures_desc">Hold the video to play faster (replaces copy link). Double tap: the left third goes back, the middle likes (again to take the like back), the right third goes forward</string>
     <string name="reel_hold_speed_title">Hold speed</string>
