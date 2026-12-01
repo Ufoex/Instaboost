@@ -21,10 +21,7 @@
     <string name="copy_failed_invalid_data">Copia fallita: dati non validi</string>
     <string name="copy_failed_invalid_image">Copia fallita: immagine non valida</string>
     <string name="failed_to_copy_image">Impossibile copiare l\'immagine</string>
-    <string name="suggested_posts">Post consigliati</string>
-    <string name="reels">Reel</string>
     <string name="stories">Storie</string>
-    <string name="people_you_may_know">Persone che potresti conoscere</string>
     <string name="groups">Gruppi</string>
     <string name="enable_material_you_theming_for_facebook">Abilita il tema Material You per Instagram</string>
     <string name="enable_pure_black_theme_for_amoled_displays">Abilita il tema nero puro. Richiede la \'Modalità scura\' per funzionare</string>

@@ -11,13 +11,9 @@ import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.COLLAPSING_TO
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.DESKTOP_LAYOUT
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.ENABLE_COPY_TO_CLIPBOARD
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.ENABLE_DOWNLOAD_CONTENT
-import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.HIDE_AI_POSTS
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.HIDE_GROUPS
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.HIDE_NAV_BAR
-import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.HIDE_PEOPLE_YOU_MAY_KNOW
-import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.HIDE_REELS
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.HIDE_STORIES
-import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.HIDE_SUGGESTED
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.IMMERSIVE_MODE
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.KEEP_SCREEN_ON
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.MATERIAL_YOU
@@ -52,8 +48,7 @@ private val BOOLEAN_KEYS = listOf(
     REMOVE_ADS, ENABLE_DOWNLOAD_CONTENT, ENABLE_COPY_TO_CLIPBOARD, DESKTOP_LAYOUT, HIDE_NAV_BAR,
     NOTIFY_POLL, IMMERSIVE_MODE, STICKY_NAVBAR, AUTO_SCROLL_REELS, REEL_BACKGROUND_AUDIO,
     AUTO_UPDATE_CHECK, REEL_CONTROLS, REEL_GESTURES, REEL_FIT, COLLAPSING_TOOLBAR, PINCH_TO_ZOOM,
-    MATERIAL_YOU, AMOLED_BLACK, HIDE_SUGGESTED, HIDE_REELS, HIDE_STORIES, HIDE_PEOPLE_YOU_MAY_KNOW,
-    HIDE_GROUPS, HIDE_AI_POSTS, BRAVE_BLOCK_LIST, MESSAGES_DESKTOP, PIP_ENABLED, PIP_LOCKSCREEN_AUDIO,
+    MATERIAL_YOU, AMOLED_BLACK, HIDE_STORIES, HIDE_GROUPS, BRAVE_BLOCK_LIST, MESSAGES_DESKTOP, PIP_ENABLED, PIP_LOCKSCREEN_AUDIO,
     OPEN_LINKS_IN_TAB, APP_LOCK,
 )
 private val STRING_KEYS = listOf(PIP_PORTRAIT_RATIO, KEEP_SCREEN_ON)

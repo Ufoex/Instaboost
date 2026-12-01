@@ -59,12 +59,8 @@ class MainViewModel(
             Script(!settings.pinchToZoom.value, R.raw.pinch_to_zoom, "pinch_to_zoom.js"),
             Script(settings.materialYou.value, R.raw.material_you, "material_you.js"),
             Script(settings.amoledBlack.value, R.raw.amoled_black, "amoled_black.js"),
-            Script(settings.hideSuggested.value, R.raw.hide_suggested, "hide_suggested.js"),
-            Script(settings.hideReels.value, R.raw.hide_reels, "hide_reels.js"),
             Script(settings.hideStories.value, R.raw.hide_stories, "hide_stories.js"),
-            Script(settings.hidePeopleYouMayKnow.value, R.raw.hide_pymk, "hide_pymk.js"),
-            Script(settings.hideGroups.value, R.raw.hide_groups, "hide_groups.js"),
-            Script(settings.hideAiPosts.value, R.raw.hide_ai_content, "hide_ai_content.js")
+            Script(settings.hideGroups.value, R.raw.hide_groups, "hide_groups.js")
             // pip_video_detector.js deliberately NOT included here - it's core
             // PiP infrastructure, not a cosmetic feature, and needs to run as
             // early as possible. Bundling it with the rest means it doesn't

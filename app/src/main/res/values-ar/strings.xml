@@ -19,10 +19,7 @@
     <string name="copy_failed_invalid_data">فشل النسخ: بيانات غير صالحة</string>
     <string name="copy_failed_invalid_image">فشل النسخ: صورة غير صالحة</string>
     <string name="failed_to_copy_image">فشل نسخ الصورة</string>
-    <string name="suggested_posts">المنشورات المقترحة</string>
-    <string name="reels">مقاطع ريلز</string>
     <string name="stories">القصص</string>
-    <string name="people_you_may_know">أشخاص قد تعرفهم</string>
     <string name="groups">المجموعات</string>
     <string name="enable_material_you_theming_for_facebook">تفعيل سمات Material You لفيسبوك</string>
     <string name="enable_pure_black_theme_for_amoled_displays">تفعيل الوضع الأسود النقي. يحتاج إلى "الوضع الداكن" للعمل</string>

@@ -1342,8 +1342,14 @@ fun InstaboostWebView(
                     val early = webView.context.resources.openRawResource(R.raw.early_gate).bufferedReader().use { it.readText() }
                     androidx.webkit.WebViewCompat.addDocumentStartJavaScript(webView, early, setOf("https://www.instagram.com"))
                 }
+                // Ad blocker: drop the ads from the feed's JSON before Instagram reads it (res/raw/early_noads.js).
+                if (settingsVM.removeAds.value) runCatching {
+                    val noAds = webView.context.resources.openRawResource(R.raw.early_noads).bufferedReader().use { it.readText() }
+                    androidx.webkit.WebViewCompat.addDocumentStartJavaScript(webView, noAds, setOf("https://www.instagram.com"))
+                }
             }
             mainWebView = webView
+            com.ufoex.instaboost.utils.DebugHooks.webView = java.lang.ref.WeakReference(webView)
             // Instagram plays a reel only while its page has the focus (document.hasFocus()); without it
             // every reel that lands is paused again at 0:00. Give the WebView the input focus.
             webView.isFocusable = true

@@ -13,10 +13,7 @@
     <string name="saved_to_downloads">Enregistré dans Téléchargements</string>
     <string name="download_failed_invalid_data">Échec du téléchargement : données invalides</string>
     <string name="failed_to_save_file">Échec de l\'enregistrement du fichier</string>
-    <string name="suggested_posts">Publications suggérées</string>
-    <string name="reels">Reels</string>
     <string name="stories">Stories</string>
-    <string name="people_you_may_know">Personnes que vous connaissez peut-être</string>
     <string name="groups">Groupes</string>
     <string name="enable_pure_black_theme_for_amoled_displays">Activer le thème noir pur. Nécessite le mode sombre.</string>
     <string name="keep_the_navigation_bar_visible_while_scrolling">Garder la barre de navigation visible lors du défilement</string>

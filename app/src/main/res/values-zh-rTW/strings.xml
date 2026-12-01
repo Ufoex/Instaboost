@@ -14,10 +14,7 @@
     <string name="saved_to_downloads">已儲存至下載</string>
     <string name="download_failed_invalid_data">下載失敗：資料無效</string>
     <string name="failed_to_save_file">儲存檔案失敗</string>
-    <string name="suggested_posts">推薦貼文</string>
-    <string name="reels">Reels</string>
     <string name="stories">限時動態</string>
-    <string name="people_you_may_know">可能認識的人</string>
     <string name="groups">社團</string>
     <string name="enable_pure_black_theme_for_amoled_displays">啟用純黑主題，需要「深色模式」</string>
     <string name="keep_the_navigation_bar_visible_while_scrolling">捲動時保持導覽列可見</string>

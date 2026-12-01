@@ -12,11 +12,7 @@ import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.ENABLE_DOWNLO
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.BRAVE_BLOCK_LIST
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.HIDE_GROUPS
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.MESSAGES_DESKTOP
-import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.HIDE_PEOPLE_YOU_MAY_KNOW
-import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.HIDE_REELS
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.HIDE_STORIES
-import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.HIDE_AI_POSTS
-import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.HIDE_SUGGESTED
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.IMMERSIVE_MODE
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.NOTIFY_POLL
 import com.ufoex.instaboost.utils.scheduleNotificationPoll
@@ -182,29 +178,9 @@ class SettingsViewModel(
         initialValue = initialPrefs[AMOLED_BLACK] ?: false,
         started = SharingStarted.WhileSubscribed()
     )
-    val hideAiPosts = dataStore.hideAiPosts.stateIn(
-        scope = viewModelScope,
-        initialValue = initialPrefs[HIDE_AI_POSTS] ?: false,
-        started = SharingStarted.WhileSubscribed()
-    )
-    val hideSuggested = dataStore.hideSuggested.stateIn(
-        scope = viewModelScope,
-        initialValue = initialPrefs[HIDE_SUGGESTED] ?: false,
-        started = SharingStarted.WhileSubscribed()
-    )
-    val hideReels = dataStore.hideReels.stateIn(
-        scope = viewModelScope,
-        initialValue = initialPrefs[HIDE_REELS] ?: false,
-        started = SharingStarted.WhileSubscribed()
-    )
     val hideStories = dataStore.hideStories.stateIn(
         scope = viewModelScope,
         initialValue = initialPrefs[HIDE_STORIES] ?: false,
-        started = SharingStarted.WhileSubscribed()
-    )
-    val hidePeopleYouMayKnow = dataStore.hidePeopleYouMayKnow.stateIn(
-        scope = viewModelScope,
-        initialValue = initialPrefs[HIDE_PEOPLE_YOU_MAY_KNOW] ?: false,
         started = SharingStarted.WhileSubscribed()
     )
     val messagesDesktop = dataStore.messagesDesktop.stateIn(
@@ -356,33 +332,9 @@ class SettingsViewModel(
         }
     }
 
-    fun setHideAiPosts(hideAiPosts: Boolean) {
-        viewModelScope.launch {
-            dataStore.setHideAiPosts(hideAiPosts)
-        }
-    }
-
-    fun setHideSuggested(hideSuggested: Boolean) {
-        viewModelScope.launch {
-            dataStore.setHideSuggested(hideSuggested)
-        }
-    }
-
-    fun setHideReels(hideReels: Boolean) {
-        viewModelScope.launch {
-            dataStore.setHideReels(hideReels)
-        }
-    }
-
     fun setHideStories(hideStories: Boolean) {
         viewModelScope.launch {
             dataStore.setHideStories(hideStories)
-        }
-    }
-
-    fun setHidePeopleYouMayKnow(hidePeopleYouMayKnow: Boolean) {
-        viewModelScope.launch {
-            dataStore.setHidePeopleYouMayKnow(hidePeopleYouMayKnow)
         }
     }
 

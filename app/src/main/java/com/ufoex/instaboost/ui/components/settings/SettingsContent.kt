@@ -14,12 +14,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Message
 import androidx.compose.material.icons.filled.BurstMode
-import androidx.compose.material.icons.filled.Camera
 import androidx.compose.material.icons.filled.Diversity1
-import androidx.compose.material.icons.filled.EmojiPeople
 import androidx.compose.material.icons.filled.Padding
-import androidx.compose.material.icons.filled.Try
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.DynamicFeed
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.SlowMotionVideo
@@ -210,12 +206,8 @@ fun SettingsContent(
         val model = Build.MODEL
         if (model.startsWith(mfr, ignoreCase = true)) model else "$mfr $model"
     }
-    val hideSuggested = viewModel.hideSuggested.collectAsState()
-    val hideReels = viewModel.hideReels.collectAsState()
     val hideStories = viewModel.hideStories.collectAsState()
-    val hidePeopleYouMayKnow = viewModel.hidePeopleYouMayKnow.collectAsState()
     val hideGroups = viewModel.hideGroups.collectAsState()
-    val hideAiPosts = viewModel.hideAiPosts.collectAsState()
 
     Column(
         modifier = modifier,
@@ -391,36 +383,11 @@ fun SettingsContent(
             icon = Icons.Outlined.DynamicFeed,
             items = listOfNotNull(
                 SettingsItem(
-                    icon = Icons.Filled.Try,
-                    title = stringResource(R.string.suggested_posts),
-                    isActive = hideSuggested.value,
-                    onClick = { viewModel.setHideSuggested(!hideSuggested.value) }
-                ),
-                SettingsItem(
-                    icon = Icons.Filled.Camera,
-                    title = stringResource(R.string.reels),
-                    isActive = hideReels.value,
-                    onClick = { viewModel.setHideReels(!hideReels.value) }
-                ),
-                SettingsItem(
                     icon = Icons.Filled.BurstMode,
                     title = stringResource(R.string.stories),
                     isActive = hideStories.value,
                     onClick = { viewModel.setHideStories(!hideStories.value) }
                 ),
-                // These two only exist on the mobile site.
-                if (!effectiveDesktop(desktopLayout.value, isAutoDesktop)) SettingsItem(
-                    icon = Icons.Filled.EmojiPeople,
-                    title = stringResource(R.string.people_you_may_know),
-                    isActive = hidePeopleYouMayKnow.value,
-                    onClick = { viewModel.setHidePeopleYouMayKnow(!hidePeopleYouMayKnow.value) }
-                ) else null,
-                if (!effectiveDesktop(desktopLayout.value, isAutoDesktop)) SettingsItem(
-                    icon = Icons.Outlined.AutoAwesome,
-                    title = stringResource(R.string.hide_ai_posts_title),
-                    isActive = hideAiPosts.value,
-                    onClick = { viewModel.setHideAiPosts(!hideAiPosts.value) }
-                ) else null,
             )
         )
 

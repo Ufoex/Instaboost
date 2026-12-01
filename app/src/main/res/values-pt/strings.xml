@@ -13,10 +13,7 @@
     <string name="saved_to_downloads">Salvo em Downloads</string>
     <string name="download_failed_invalid_data">Falha no download: dados inválidos</string>
     <string name="failed_to_save_file">Falha ao salvar arquivo</string>
-    <string name="suggested_posts">Postagens sugeridas</string>
-    <string name="reels">Reels</string>
     <string name="stories">Stories</string>
-    <string name="people_you_may_know">Pessoas que você pode conhecer</string>
     <string name="groups">Grupos</string>
     <string name="enable_pure_black_theme_for_amoled_displays">Ativar tema preto puro. Requer \'Modo escuro\'.</string>
     <string name="keep_the_navigation_bar_visible_while_scrolling">Manter a barra de navegação visível ao rolar</string>

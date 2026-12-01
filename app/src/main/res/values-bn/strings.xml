@@ -14,10 +14,7 @@
     <string name="saved_to_downloads">ডাউনলোড সম্পন্ন হয়েছে</string>
     <string name="download_failed_invalid_data">ডাউনলোড ব্যর্থ হয়েছে: ডাটা সঠিক নয়</string>
     <string name="failed_to_save_file">ফাইল সংরক্ষণ ব্যর্থ হয়েছে</string>
-    <string name="suggested_posts">প্রস্তাবিত পোস্টসমূহ</string>
-    <string name="reels">রিলস</string>
     <string name="stories">স্টোরিজ</string>
-    <string name="people_you_may_know">যাদের আপনি চিনতে পারেন</string>
     <string name="groups">গ্রুপসমূহ</string>
     <string name="enable_pure_black_theme_for_amoled_displays">সম্পূর্ণ কালো থিম চালু করুন। \'ডার্ক মোড\' প্রয়োজন</string>
     <string name="keep_the_navigation_bar_visible_while_scrolling">স্ক্রল করার সময় নেভিগেশন বার দৃশ্যমান রাখুন</string>

@@ -51,10 +51,7 @@
     <string name="copy_failed_invalid_data">Kopiowanie nie powiodło się: nieprawidłowe dane</string>
     <string name="copy_failed_invalid_image">Kopiowanie nie powiodło się: nieprawidłowy obraz</string>
     <string name="failed_to_copy_image">Nie udało się skopiować obrazu</string>
-    <string name="suggested_posts">Proponowane posty</string>
-    <string name="reels">Reels</string>
     <string name="stories">Relacje</string>
-    <string name="people_you_may_know">Osoby, które możesz znać</string>
     <string name="groups">Grupy</string>
     <string name="enable_material_you_theming_for_facebook">Włącz motyw Material You dla Instagrama</string>
     <string name="enable_pure_black_theme_for_amoled_displays">Włącz czysto czarny motyw. Wymaga włączonego trybu ciemnego</string>

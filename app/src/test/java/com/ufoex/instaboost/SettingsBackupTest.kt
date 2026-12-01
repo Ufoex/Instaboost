@@ -1,7 +1,7 @@
 package com.ufoex.instaboost
 
 import androidx.datastore.preferences.core.mutablePreferencesOf
-import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.HIDE_REELS
+import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.HIDE_STORIES
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.KEEP_SCREEN_ON
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.REEL_HOLD_RATE
 import com.ufoex.instaboost.data.local.SettingsDataStore.Companion.REEL_SKIP_SECONDS
@@ -22,13 +22,13 @@ class SettingsBackupTest {
     @Test
     fun exportThenImport_restoresTheSettings() {
         val source = mutablePreferencesOf(
-            REMOVE_ADS to false, HIDE_REELS to true, KEEP_SCREEN_ON to "video",
+            REMOVE_ADS to false, HIDE_STORIES to true, KEEP_SCREEN_ON to "video",
             REEL_HOLD_RATE to 3f, REEL_SKIP_SECONDS to 15,
         )
         val target = mutablePreferencesOf()
         assertEquals(5, importSettingsJson(exportSettingsJson(source), target))
         assertEquals(false, target[REMOVE_ADS])
-        assertEquals(true, target[HIDE_REELS])
+        assertEquals(true, target[HIDE_STORIES])
         assertEquals("video", target[KEEP_SCREEN_ON])
         assertEquals(3f, target[REEL_HOLD_RATE])
         assertEquals(15, target[REEL_SKIP_SECONDS])

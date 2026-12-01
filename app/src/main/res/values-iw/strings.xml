@@ -21,10 +21,7 @@
     <string name="copy_failed_invalid_data">ההעתקה נכשלה: נתונים שגויים</string>
     <string name="copy_failed_invalid_image">ההעתקה נכשלה: תמונה שגויה</string>
     <string name="failed_to_copy_image">העתקת התמונה נכשלה</string>
-    <string name="suggested_posts">פוסטים מומלצים</string>
-    <string name="reels">Reels</string>
     <string name="stories">סטוריז</string>
-    <string name="people_you_may_know">אנשים שאולי אתם מכירים</string>
     <string name="groups">קבוצות</string>
     <string name="enable_material_you_theming_for_facebook">הפעלת ערכת נושא Material You עבור פייסבוק</string>
     <string name="enable_pure_black_theme_for_amoled_displays">הפעלת ערכת נושא שחורה מלאה. נדרשת הפעלת ״מצב כהה״ כדי שהיא תפעל</string>

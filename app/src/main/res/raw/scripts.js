@@ -913,7 +913,6 @@ if (!window._mbAppPromptObserver) {
             .observe(document.body, { childList: true, subtree: true });
     });
     // Labels that mark a post, in the usual languages (the page follows the account's language).
-    window.IG_SUGGESTED = /^(suggested for you|sugerencias? para ti|sugerido para você|suggéré pour vous|suggestions pour vous|vorgeschlagen für dich|suggerito per te)$/i;
     window.IG_SPONSORED = /^(sponsored|ad|advertisement|publicidad|patrocinado|sponsorisé|gesponsert|sponsorizzato)$/i;
     window.igArticlesWith = (re) => [...document.querySelectorAll('article')].filter(a =>
         [...a.querySelectorAll('span')].some(s => !s.children.length && re.test(s.textContent.trim())));
@@ -956,14 +955,18 @@ window.igScroller = (v) => {
 
 // Hide a post (or any block of the feed) WITHOUT display:none. Instagram's feed only asks for more posts while its
 // list measures the posts it has rendered: a post set to display:none stops that, and the feed stops loading as you
-// scroll. So the block stays in the layout, invisible, and a negative margin takes its room back.
+// scroll. So the block stays in the layout, invisible.
+// A post of the feed keeps its full height (a blank gap): any change to its height (a negative margin, 1 px) makes the
+// virtual list unmount and mount the posts above over and over on a long swipe, and scrollY snaps back by hundreds
+// of px, so the feed would not go down. Blocks that are not posts (the stories row) are squeezed with a negative margin.
 window.igHide = (el) => {
     if (!el || el.__ibHidden) return;
     el.__ibHidden = true;
     const h = el.offsetHeight;
     el.style.setProperty('visibility', 'hidden', 'important');
     el.style.setProperty('pointer-events', 'none', 'important');
-    if (h) el.style.setProperty('margin-bottom', (-h) + 'px', 'important');
+    const post = el.tagName === 'ARTICLE' || (el.parentElement && el.parentElement.querySelector(':scope > article'));
+    if (h && !post) el.style.setProperty('margin-bottom', (-h) + 'px', 'important');
 };
 
 // Finger state shared by the reel scripts: window.__igTouch = { down, endAt }.

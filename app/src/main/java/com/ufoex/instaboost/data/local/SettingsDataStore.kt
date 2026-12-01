@@ -39,12 +39,8 @@ class SettingsDataStore(private val context: Context) {
         val PINCH_TO_ZOOM = booleanPreferencesKey("pinch_to_zoom")
         val MATERIAL_YOU = booleanPreferencesKey("material_you")
         val AMOLED_BLACK = booleanPreferencesKey("amoled_black")
-        val HIDE_SUGGESTED = booleanPreferencesKey("hide_suggestion")
-        val HIDE_REELS = booleanPreferencesKey("hide_reels")
         val HIDE_STORIES = booleanPreferencesKey("hide_stories")
-        val HIDE_PEOPLE_YOU_MAY_KNOW = booleanPreferencesKey("hide_people_you_may_know")
         val HIDE_GROUPS = booleanPreferencesKey("hide_groups")
-        val HIDE_AI_POSTS = booleanPreferencesKey("hide_ai_posts")
         val APP_LOCK = booleanPreferencesKey("app_lock")
         val TEXT_ZOOM = intPreferencesKey("text_zoom")
         val OPEN_LINKS_IN_TAB = booleanPreferencesKey("open_links_in_tab")
@@ -198,29 +194,9 @@ class SettingsDataStore(private val context: Context) {
         context.dataStore.edit { it[AMOLED_BLACK] = amoledBlack }
     }
 
-    val hideAiPosts = context.dataStore.data.map { it[HIDE_AI_POSTS] ?: false }
-    suspend fun setHideAiPosts(hideAiPosts: Boolean) {
-        context.dataStore.edit { it[HIDE_AI_POSTS] = hideAiPosts }
-    }
-
-    val hideSuggested = context.dataStore.data.map { it[HIDE_SUGGESTED] ?: false }
-    suspend fun setHideSuggested(hideSuggestion: Boolean) {
-        context.dataStore.edit { it[HIDE_SUGGESTED] = hideSuggestion }
-    }
-
-    val hideReels = context.dataStore.data.map { it[HIDE_REELS] ?: false }
-    suspend fun setHideReels(hideReels: Boolean) {
-        context.dataStore.edit { it[HIDE_REELS] = hideReels }
-    }
-
     val hideStories = context.dataStore.data.map { it[HIDE_STORIES] ?: false }
     suspend fun setHideStories(hideStories: Boolean) {
         context.dataStore.edit { it[HIDE_STORIES] = hideStories }
-    }
-
-    val hidePeopleYouMayKnow = context.dataStore.data.map { it[HIDE_PEOPLE_YOU_MAY_KNOW] ?: false }
-    suspend fun setHidePeopleYouMayKnow(hidePeopleYouMayKnow: Boolean) {
-        context.dataStore.edit { it[HIDE_PEOPLE_YOU_MAY_KNOW] = hidePeopleYouMayKnow }
     }
 
     val messagesDesktop = context.dataStore.data.map { it[MESSAGES_DESKTOP] ?: true }
