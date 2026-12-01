@@ -147,7 +147,7 @@
       if (Date.now() - (window.__igDoubleTapAt || 0) < 700) { endQuiet(); return; }   // it was a double tap (like / skip)
       lastToggle = { v, wasPaused: v.paused, clickAt };
       if (v.paused) { v.play().catch(() => {}); flash(PLAY); }
-      else { window.__igUserPauseAt = Date.now(); setPaused(v, true); flash(PAUSE); }
+      else { window.__igUserPauseAt = Date.now(); window.__igUserPausedVideo = v; setPaused(v, true); flash(PAUSE); }
     }, WAIT);
   }, true);
 })();

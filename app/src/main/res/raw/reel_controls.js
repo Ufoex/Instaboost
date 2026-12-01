@@ -32,7 +32,9 @@
             '<input id="mb-reel-seek" type="range" min="0" max="1000" value="0" style="width:100%;display:block">';
         document.body.appendChild(bar);
         // Instagram keeps its tab bar fixed at the bottom: sit right above it.
-        setInterval(() => { bar.style.bottom = (window.igNavHeight ? igNavHeight() : 0) + 'px'; }, 500);
+        if (!window.__mbBarNavTimer) window.__mbBarNavTimer = setInterval(() => {
+            if (bar && bar.style.position !== 'absolute') bar.style.bottom = (window.igNavHeight ? igNavHeight() : 0) + 'px';
+        }, 500);
         time = bar.querySelector('#mb-reel-time');
         seek = bar.querySelector('#mb-reel-seek');
         fsBtn = bar.querySelector('#mb-reel-fs');
@@ -808,6 +810,7 @@
             const targets = [];
             const walkL = (node) => {
                 for (const c of node.children) {
+                    if (c === bar) continue;                                          // our own bar is not lifted
                     if (c.contains(v)) { walkL(c); continue; }
                     const r = c.getBoundingClientRect();
                     const w = Math.min(r.right, vr.right) - Math.max(r.left, vr.left);
@@ -849,6 +852,20 @@
         releaseLift();
     }, { capture: true, passive: true });
     document.addEventListener('scroll', releaseLift, true);
+
+    // With the native reel scrolling (reel_native.js) the bar lives inside the reel that is paused, at its bottom edge
+    // (which is the top of Instagram's tab bar), so it moves with that reel when the view changes reel instead of staying
+    // on the screen while the reel under it is replaced. Without it, it is fixed above the tab bar as before.
+    const placeBar = (v) => {
+        const item = window.__igNativeReels && v.closest && v.closest('.vertically-snappable');
+        if (item) {
+            if (bar.parentElement !== item) item.appendChild(bar);
+            bar.style.position = 'absolute'; bar.style.bottom = '0';
+        } else if (bar.style.position === 'absolute') {
+            document.body.appendChild(bar);
+            bar.style.position = 'fixed';
+        }
+    };
 
     // light: the quick update on play / pause, which only moves the bar and the lift; the heavy parts
     // (icon marking, dodging, centring) wait for the regular tick so the animations do not stutter.
@@ -921,12 +938,16 @@
         // the lift that comes with it) waits until it has stayed paused, or the page would jump.
         if (pausedVid !== v || !pausedSince) { pausedVid = v; pausedSince = Date.now(); }
         const byTap = Date.now() - (window.__igUserPauseAt || 0) < 1500;   // paused by a tap (reel_tap_pause.js)
-        if (!byTap && Date.now() - pausedSince < 450) {
+        // The reel the user paused gets the bar after a moment; any other pause (a reel that has just landed waits for
+        // Instagram to start it) has to last 2 s, or the bar would come and go with every change of reel.
+        const mine = v === window.__igUserPausedVideo;
+        if (!byTap && Date.now() - pausedSince < (mine ? 450 : 2000)) {
             setBar(false, true);
             setLift(0);
             return;
         }
         if (!bar || !bar.isConnected) { build(); barOn = false; }
+        placeBar(v);
         vid = v;
         setBar(true);
         setLift(bar.offsetHeight, v);
