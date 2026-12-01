@@ -20,9 +20,15 @@
     '.ib-nsc{touch-action:pan-y !important;scroll-snap-type:y mandatory !important;overscroll-behavior:contain !important;scrollbar-width:none !important}' +
     '.ib-nsc>*:not(#ib-nsync){transform:none !important;scroll-snap-align:start !important;scroll-snap-stop:always !important}' +
     '#ib-nsync{position:fixed;left:0;top:0;bottom:0;width:18px;z-index:2147483000;touch-action:none;pointer-events:none;background:transparent}' +
-    '#ib-nsync.on{pointer-events:auto}';
+    '#ib-nsync.on{pointer-events:auto}' +
+    // "loading more reels": a small circle turning at the bottom, over a dark disc so it reads on any video
+    '#ib-nload{display:none;position:fixed;left:50%;bottom:96px;width:36px;height:36px;margin-left:-18px;box-sizing:border-box;border-radius:50%;' +
+    'border:3px solid rgba(255,255,255,.3);border-top-color:#fff;background:rgba(0,0,0,.4);z-index:2147482900;pointer-events:none;animation:ib-nspin .8s linear infinite}' +
+    '#ib-nload.on{display:block}@keyframes ib-nspin{to{transform:rotate(360deg)}}';
   (document.head || document.documentElement).appendChild(css);
 
+  const loader = document.createElement('div');
+  loader.id = 'ib-nload';
   const strip = document.createElement('div');
   strip.id = 'ib-nsync';
   // inside the container: Instagram listens to the pointer events of the container, not the page's
@@ -126,12 +132,31 @@
   addEventListener('touchstart', () => { touching = true; if (!syncing) disarm(); }, { capture: true, passive: true });
   ['touchend', 'touchcancel'].forEach(n => addEventListener(n, () => { touching = false; }, { capture: true, passive: true }));
 
+  // The view is on the last reel and the next ones have not arrived (they are being asked for): the circle is shown from the
+  // moment the view is on Instagram's empty placeholder, or after a short wait on the last real reel; it goes when more
+  // reels are added or the view moves, and never for more than 10 s (the end of the feed).
+  let endAt = 0, endKids = 0;
+  const showLoader = () => {
+    const ch = items();
+    const atEnd = ch.length > 1 && sc.scrollTop >= sc.scrollHeight - sc.clientHeight - 2;
+    let on = false;
+    if (atEnd) {
+      if (!endAt || ch.length !== endKids) { endAt = Date.now(); endKids = ch.length; }
+      const empty = !ch[ch.length - 1].classList.contains('vertically-snappable');
+      const waited = Date.now() - endAt;
+      on = waited < 10000 && (empty || waited > 700);
+    } else endAt = 0;
+    if (on) { loader.style.bottom = (window.igNavHeight ? window.igNavHeight() : 56) + 24 + 'px'; if (!loader.isConnected) document.body.appendChild(loader); }
+    loader.classList.toggle('on', on);
+  };
+
   setInterval(() => {
-    if (!/^\/(reels?|videos)\//.test(location.pathname) && !document.querySelector('.vertically-snappable')) return;
-    if (sc && !sc.isConnected) sc = null;
+    if (!/^\/(reels?|videos)\//.test(location.pathname) && !document.querySelector('.vertically-snappable')) { loader.classList.remove('on'); return; }
+    if (sc && !sc.isConnected) { sc = null; loader.classList.remove('on'); }
     if (!sc) { const el = find(); if (el) attach(el); return; }
     if (syncing) return;
     tryRestore();
+    showLoader();
     rest();                                                                             // catches up when nothing else asked for it
     // once, when the viewer opens: a reel opened from the feed is not always the first one
     if (!placed) { const g = igIdx(); if (g >= 0) { placed = true; if (g > 0) align(g); } }
