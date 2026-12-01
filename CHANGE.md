@@ -1,3 +1,25 @@
+## Instaboost v1.0.12
+
+<!-- lang:en -->
+### What's new
+
+- Ad blocker: ads are now removed from Instagram's own data before they are drawn, in the feed, in the first posts of the page and in the reels viewer. They no longer leave a blank gap, and in the reels viewer the app no longer swipes back by itself when an ad comes up.
+- Fix: the feed no longer jumps back when you scroll down fast (it could keep pulling you up and stop you from going further).
+- Reels: the reel starts moving as soon as you let go (it used to hang for a few frames), and a quick flick that Instagram ignores is now finished by the app instead of freezing for a moment and bouncing back.
+- Reels: swiping is smoother with the icons shown (the icon shadows are dropped while you swipe).
+- Fix: with the icons hidden, the icons of the next reel no longer flash in and fade out.
+- Removed the options that hid suggested posts, reels in the feed, AI posts and "people you may know": they left blank gaps and broke scrolling. The stories option stays.
+
+<!-- lang:es -->
+### Novedades
+
+- Bloqueador de anuncios: los anuncios ahora se quitan de los propios datos de Instagram antes de dibujarse, en el feed, en los primeros posts de la página y en el visor de reels. Ya no dejan un hueco en blanco, y en el visor de reels la app ya no se devuelve sola cuando aparece un anuncio.
+- Corrección: el feed ya no salta hacia atrás al bajar rápido (podía seguir subiéndote y no dejarte avanzar).
+- Reels: el reel empieza a moverse en cuanto sueltas el dedo (antes se quedaba parado unos frames), y un deslizamiento rápido que Instagram ignora ahora lo termina la app en lugar de congelarse un momento y rebotar.
+- Reels: el deslizamiento es más fluido con los iconos visibles (las sombras de los iconos se quitan mientras deslizas).
+- Corrección: con los iconos ocultos, los iconos del siguiente reel ya no aparecen un instante y se desvanecen.
+- Se quitaron las opciones que ocultaban posts sugeridos, reels en el feed, posts de IA y "personas que quizá conozcas": dejaban huecos en blanco y rompían el scroll. La opción de stories se mantiene.
+
 ## Instaboost v1.0.11
 
 <!-- lang:en -->
