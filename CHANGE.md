@@ -1,3 +1,15 @@
+## Instaboost v1.0.15
+
+<!-- lang:en -->
+### What's new
+
+- **Save reels, with collections.** The reels viewer has a new save button (a bookmark) under the download button. Tap it and a window lists your collections: pick one and the reel is saved there, or choose "All posts" to just save it. Tap a collection again to take the reel out of it. On a reel that is already saved, the bookmark takes it out of your saved posts. Instagram's web version does not have this in the reels viewer; the app adds it using the same operations the site uses for saving.
+
+<!-- lang:es -->
+### Novedades
+
+- **Guardar reels, con colecciones.** El visor de reels tiene un botón nuevo para guardar (un marcador) debajo del de descargar. Tócalo y una ventana muestra tus colecciones: elige una y el reel se guarda ahí, o elige "Todas las publicaciones" para solo guardarlo. Vuelve a tocar una colección para sacar el reel de ella. En un reel que ya está guardado, el marcador lo quita de tus guardados. La versión web de Instagram no trae esto en el visor de reels; la app lo añade usando las mismas operaciones que usa el sitio para guardar.
+
 ## Instaboost v1.0.14
 
 <!-- lang:en -->
