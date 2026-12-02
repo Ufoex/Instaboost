@@ -1,3 +1,15 @@
+## Instaboost v1.0.16
+
+<!-- lang:en -->
+### What's new
+
+- **Save with collections in the feed too.** Tapping the bookmark on a post or video in the feed (and on a post page) now opens the same window as in reels, with your collections: pick one to save the post there, tap it again to take it out, or use "All posts" to save it (tap it again to remove it from your saved posts). The bookmark now shows as saved right away, also on posts you saved before. Thanks to @Leonature26 for the suggestion (#2).
+
+<!-- lang:es -->
+### Novedades
+
+- **Guardar con colecciones también en el feed.** Al tocar el marcador de una publicación o video del feed (y en la página de una publicación) ahora se abre la misma ventana que en los reels, con tus colecciones: elige una para guardar ahí, vuelve a tocarla para sacarla, o usa "Todas las publicaciones" para guardarla (tócala otra vez para quitarla de tus guardados). El marcador ahora se ve como guardado al instante, también en publicaciones que guardaste antes. Gracias a @Leonature26 por la sugerencia (#2).
+
 ## Instaboost v1.0.15
 
 <!-- lang:en -->
