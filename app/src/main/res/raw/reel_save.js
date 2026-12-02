@@ -24,6 +24,14 @@
   const idOf = (code) => { let n = 0n; for (const ch of code) n = n * 64n + BigInt(ALPHA.indexOf(ch)); return n.toString(); };
 
   const saved = new Map();                // media id -> true / false, as far as it is known
+  const inColl = new Map();               // media id -> Set of the collection ids it is in
+  // The site's own save icon in the feed does not know about our saves: draw it filled / empty to match.
+  const paintFeed = (id) => document.querySelectorAll('article').forEach(a => {
+    const l = a.querySelector('a[href*="/p/"], a[href*="/reel/"]');
+    const m = l && l.getAttribute('href').match(/\/(?:p|reel)\/([A-Za-z0-9_-]+)/);
+    const poly = m && idOf(m[1]) === id && a.querySelector('svg[aria-label="Guardar"] polygon, svg[aria-label="Save"] polygon');
+    if (poly) poly.setAttribute('fill', saved.get(id) ? 'currentColor' : 'none');
+  });
   let listener = null;
   const changed = () => { if (listener) listener(); };
   const toast = (msg) => { if (window.InstaboostDownloads) window.InstaboostDownloads.postMessage(JSON.stringify({ call: 'toast', a: msg })); };
@@ -36,6 +44,7 @@
     const item = ((await r.json()).items || [])[0];
     if (!item) throw new Error('no media');
     saved.set(id, !!item.has_viewer_saved);
+    inColl.set(id, new Set((item.saved_collection_ids || []).map(String)));
     changed();
     return saved.get(id);
   };
@@ -85,12 +94,12 @@
     return colls;
   };
 
-  let panel = null, panelId = null, panelTimer = 0;
+  let panel = null, panelId = null, panelTimer = 0, anchor = null;   // anchor: the button the window opens next to
   const closePicker = () => { clearTimeout(panelTimer); if (panel) panel.remove(); panel = null; panelId = null; };
   const keepOpen = () => { clearTimeout(panelTimer); panelTimer = setTimeout(closePicker, 8000); };
   const place = () => {
-    const b = document.getElementById('mb-reel-save');
-    if (!panel || !b) return;
+    const b = anchor;
+    if (!panel || !b || !b.isConnected) return;
     const r = b.getBoundingClientRect();
     panel.style.right = Math.max(8, innerWidth - r.right) + 'px';
     // above the button when it fits (like the desktop one), otherwise below it
@@ -98,11 +107,14 @@
     if (r.top - 8 >= h + 8) { panel.style.top = 'auto'; panel.style.bottom = innerHeight - r.top + 8 + 'px'; }
     else { panel.style.bottom = 'auto'; panel.style.top = r.bottom + 8 + 'px'; }
   };
-  const openPicker = async (id) => {
+  const openPicker = async (id, btn, module) => {
     closePicker();
+    anchor = btn || document.getElementById('mb-reel-save');
     let list;
     try { list = await loadColls(); } catch (_) { return; }                         // nothing is drawn until it can be drawn whole
-    const mine = new Set();                                                          // a reel that is not saved is in no collection
+    const mine = inColl.get(id) || new Set();                                        // the collections it is in (kept up to date by the taps below)
+    inColl.set(id, mine);
+    const paints = [];
     const el = document.createElement('div');
     el.id = 'mb-save-panel';
     el.style.cssText = 'position:fixed;z-index:2147483200;min-width:190px;max-width:70vw;max-height:40vh;overflow-y:auto;padding:6px;border-radius:14px;' +
@@ -115,8 +127,8 @@
     // a collection is chosen on a reel that is not saved yet: it is saved first
     const ensureSaved = async () => {
       if (saved.get(id)) return;
-      saved.set(id, true); changed();
-      try { await doSave(id); } catch (e) { saved.set(id, false); changed(); throw e; }
+      saved.set(id, true); changed(); paintFeed(id);
+      try { await doSave(id, module); } catch (e) { saved.set(id, false); changed(); paintFeed(id); throw e; }
     };
     const rows = [{ id: null, name: T.all }].concat(list);
     for (const c of rows) {
@@ -129,11 +141,18 @@
       nm.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
       row.append(nm, mark);
       const paint = () => { mark.textContent = (c.id ? mine.has(c.id) : saved.get(id)) ? '✓' : ''; };
-      paint();
+      paint(); paints.push(paint);
       row.addEventListener('click', async (ev) => {
         ev.stopPropagation(); keepOpen();
-        if (!c.id) {                                      // "all posts": just save it
-          try { await ensureSaved(); paint(); toast(T.saved); } catch (_) { paint(); toast(T.fail); }
+        if (!c.id) {                                      // "all posts": save it; if it is saved already, take it out of saved (and of every collection)
+          const was = saved.get(id);
+          try {
+            if (was) {
+              saved.set(id, false); mine.clear(); changed(); paintFeed(id); paints.forEach(f => f());
+              await mutate('usePolarisSaveMediaUnsaveMutation.graphql', { media_id: id });
+              toast(T.removed);
+            } else { await ensureSaved(); paint(); toast(T.saved); }
+          } catch (_) { if (was) { saved.set(id, true); changed(); paintFeed(id); } paints.forEach(f => f()); toast(T.fail); }
           return;
         }
         const has = mine.has(c.id);
@@ -155,10 +174,33 @@
     place(); keepOpen();
   };
   // a tap anywhere else closes it; so does moving to another reel
-  document.addEventListener('pointerdown', (e) => { if (panel && !panel.contains(e.target) && !(e.target.closest && e.target.closest('#mb-reel-save'))) closePicker(); }, true);
+  document.addEventListener('pointerdown', (e) => { if (panel && !panel.contains(e.target) && !(anchor && anchor.contains(e.target))) closePicker(); }, true);
+  document.addEventListener('scroll', (e) => { if (panel && !panel.contains(e.target)) closePicker(); }, true);   // the feed scrolls under the button
+
+  // ---- feed and post page: the site's own save button ----
+  // Not saved: its tap opens the same window instead of saving at once. Saved ("Remove" icon): the site's own tap, which unsaves.
+  const SAVE_LABELS = ['Save', 'Guardar'];
+  document.addEventListener('click', (e) => {
+    if (/^\/reels?\//.test(location.pathname) || !e.target.closest) return;
+    const icon = e.target.closest('svg[aria-label]');
+    if (!icon || !available()) return;
+    const label = icon.getAttribute('aria-label');
+    const post = icon.closest('article');
+    const link = post && post.querySelector('a[href*="/p/"], a[href*="/reel/"]');
+    const code = ((((link && link.getAttribute('href')) || location.pathname).match(/\/(?:p|reel)\/([A-Za-z0-9_-]+)/)) || [])[1];
+    if (!code) return;
+    if (label === 'Eliminar' || label === 'Remove') { saved.set(idOf(code), false); inColl.delete(idOf(code)); return; }   // the site's own tap unsaves it
+    if (SAVE_LABELS.indexOf(label) < 0) return;
+    e.stopPropagation(); e.preventDefault();
+    if (panel) { closePicker(); return; }
+    const id = idOf(code);
+    const btn = icon.closest('[role="button"], button') || icon;
+    // what the site says about it now (our own earlier saves are not in the icon)
+    fetchState(id).catch(() => { saved.set(id, false); }).then(() => { paintFeed(id); openPicker(id, btn, 'feed_timeline'); });
+  }, true);
 
   let busy = false;
-  const doSave = (id) => mutate('usePolarisSaveMediaSaveMutation.graphql', { container_module: 'clips_viewer_clips_tab', inventory_source: 'media_or_ad', media_id: id });
+  const doSave = (id, module) => mutate('usePolarisSaveMediaSaveMutation.graphql', { container_module: module || 'clips_viewer_clips_tab', inventory_source: 'media_or_ad', media_id: id });
   // Saved reel: the button takes it out of saved. Not saved: the button only opens the collections window; the reel is saved
   // when a collection (or "all posts") is chosen there.
   const toggle = async () => {
@@ -181,6 +223,24 @@
       busy = false;
     }
   };
+
+  // Feed and post page: the icon of each post on screen is checked once, so one saved earlier (or by us, then redrawn from the page's stale data) shows as saved.
+  const asked = new Set();
+  setInterval(() => {
+    if (/^\/reels?\//.test(location.pathname) || !available()) return;
+    document.querySelectorAll('article').forEach(a => {
+      const l = a.querySelector('a[href*="/p/"], a[href*="/reel/"]');
+      const m = l && l.getAttribute('href').match(/\/(?:p|reel)\/([A-Za-z0-9_-]+)/);
+      const poly = m && a.querySelector('svg[aria-label="Guardar"] polygon, svg[aria-label="Save"] polygon');
+      if (!poly) return;
+      const id = idOf(m[1]);
+      if (saved.has(id)) { const f = saved.get(id) ? 'currentColor' : 'none'; if (poly.getAttribute('fill') !== f) poly.setAttribute('fill', f); return; }
+      const r = a.getBoundingClientRect();
+      if (asked.has(id) || r.bottom < 0 || r.top > innerHeight) return;
+      asked.add(id);
+      fetchState(id).then(() => paintFeed(id)).catch(() => {});
+    });
+  }, 700);
 
   // The state of each reel is asked for once, a moment after the address settles on it.
   let lastCode = null, t = 0;
