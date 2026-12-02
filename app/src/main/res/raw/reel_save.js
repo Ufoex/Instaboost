@@ -3,13 +3,17 @@
 // GraphQL mutations (usePolarisSaveMediaSaveMutation / usePolarisSaveMediaUnsaveMutation) sent with the page's own tokens.
 // Nothing is fixed to a version of the site: the id of each operation is read from the page's own module of it, and the tokens
 // from its data modules. If any of that is missing (the site changed), window.__igSave.available() is false and no button is drawn.
+// After saving, a small window next to the button lists the user's collections (what the desktop site shows above its own save
+// button when the pointer rests on it, but touch has no hover): a tap adds the reel to a collection or takes it out. It uses the
+// desktop site's own operations (PolarisSavedCollectionPickerQuery, PolarisClipsViewerContainerSeedMediaQuery for the collections
+// the reel is already in, PolarisAPIEditCollectionAdd/RemoveMediaMutation), which the mobile site also carries.
 (function() {
   if (window.__igSave) return;
   const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   const es = (navigator.language || '').toLowerCase().indexOf('es') === 0;
   const T = es
-    ? { saved: 'Guardado', removed: 'Quitado de guardados', fail: 'No se pudo guardar' }
-    : { saved: 'Saved', removed: 'Removed from saved', fail: 'Could not save' };
+    ? { saved: 'Guardado', removed: 'Quitado de guardados', fail: 'No se pudo guardar', saveTo: 'Guardar en', all: 'Todas las publicaciones', addedTo: 'Añadido a ', removedFrom: 'Quitado de ', collFail: 'No se pudo cambiar la colección' }
+    : { saved: 'Saved', removed: 'Removed from saved', fail: 'Could not save', saveTo: 'Save to', all: 'All posts', addedTo: 'Added to ', removedFrom: 'Removed from ', collFail: 'Could not change the collection' };
 
   const mod = (n) => { try { return window.require(n); } catch (_) { return null; } };
   const available = () => typeof window.require === 'function' && !!(mod('usePolarisSaveMediaSaveMutation.graphql') &&
@@ -38,18 +42,21 @@
   };
 
   let req = 0;
-  const mutate = async (opModule, input) => {
+  // One operation of the site: its id and the variables the page provides itself come from its own module of it.
+  const gql = async (opModule, variables) => {
     const dtsg = mod('DTSGInitialData').token, lsd = mod('LSD').token, site = mod('SiteData');
-    const actor = mod('CurrentUserInitialData').NON_FACEBOOK_USER_ID, op = mod(opModule).params;
+    const actor = mod('CurrentUserInitialData').NON_FACEBOOK_USER_ID, op = (mod(opModule) || {}).params;
     const csrf = (document.cookie.match(/csrftoken=([^;]+)/) || [])[1];
     if (!dtsg || !lsd || !actor || !csrf || !op || !op.id) throw new Error('missing data');
+    const provided = {};
+    const pv = op.providedVariables || {};
+    for (const k of Object.keys(pv)) { try { provided[k] = pv[k] && typeof pv[k].get === 'function' ? pv[k].get() : pv[k]; } catch (_) {} }
     const body = new URLSearchParams({
       av: actor, __d: 'www', __user: '0', __a: '1', __req: (++req).toString(36), __hs: site.haste_session,
       dpr: String(Math.round(devicePixelRatio) || 3), __ccg: 'EXCELLENT', __rev: String(site.__spin_r), __hsi: site.hsi,
       fb_dtsg: dtsg, jazoest: '2' + [...dtsg].reduce((a, c) => a + c.charCodeAt(0), 0), lsd,
       fb_api_caller_class: 'RelayModern', fb_api_req_friendly_name: op.name,
-      variables: JSON.stringify({ input: Object.assign({ actor_id: actor, client_mutation_id: String(req) }, input) }),
-      server_timestamps: 'true', doc_id: op.id
+      variables: JSON.stringify(Object.assign({}, variables, provided)), server_timestamps: 'true', doc_id: op.id
     });
     const r = await fetch('/api/graphql', {
       method: 'POST', credentials: 'include', body,
@@ -61,7 +68,97 @@
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
     if (j.errors || !j.data) throw new Error('rejected');
+    return j.data;
   };
+  const mutate = (opModule, input) => {
+    const actor = mod('CurrentUserInitialData').NON_FACEBOOK_USER_ID;
+    return gql(opModule, { input: Object.assign({ actor_id: actor, client_mutation_id: String(req + 1) }, input) });
+  };
+
+
+  // ---- collections window ----
+  const find = (o, k, d) => {
+    if (!o || typeof o !== 'object' || (d || 0) > 8) return undefined;
+    if (k in o) return o[k];
+    for (const v of Object.values(o)) { const r = find(v, k, (d || 0) + 1); if (r !== undefined) return r; }
+    return undefined;
+  };
+  let colls = null;                                   // [{ id, name }], loaded once (the "all posts" one is not a collection)
+  const loadColls = async () => {
+    if (colls) return colls;
+    const d = await gql('PolarisSavedCollectionPickerQuery.graphql', { first: 20 });
+    const edges = (((d.viewer || {}).media_collections || {}).edges) || [];
+    colls = edges.map(e => e.node).filter(n => n && n.collection_id && n.collection_name).map(n => ({ id: String(n.collection_id), name: n.collection_name }));
+    return colls;
+  };
+  const memberOf = async (id) => {
+    const d = await gql('PolarisClipsViewerContainerSeedMediaQuery.graphql', { mediaId: id });
+    const ids = find(d, 'saved_collection_ids');
+    return new Set((Array.isArray(ids) ? ids : []).map(String));
+  };
+
+  let panel = null, panelId = null, panelTimer = 0;
+  const closePicker = () => { clearTimeout(panelTimer); if (panel) panel.remove(); panel = null; panelId = null; };
+  const keepOpen = () => { clearTimeout(panelTimer); panelTimer = setTimeout(closePicker, 8000); };
+  const place = () => {
+    const b = document.getElementById('mb-reel-save');
+    if (!panel || !b) return;
+    const r = b.getBoundingClientRect();
+    panel.style.right = Math.max(8, innerWidth - r.right) + 'px';
+    // above the button when it fits (like the desktop one), otherwise below it
+    const h = panel.offsetHeight;
+    if (r.top - 8 >= h + 8) { panel.style.top = 'auto'; panel.style.bottom = innerHeight - r.top + 8 + 'px'; }
+    else { panel.style.bottom = 'auto'; panel.style.top = r.bottom + 8 + 'px'; }
+  };
+  const openPicker = async (id) => {
+    closePicker();
+    panelId = id;
+    const el = document.createElement('div');
+    panel = el;
+    el.id = 'mb-save-panel';
+    el.style.cssText = 'position:fixed;z-index:2147483200;min-width:190px;max-width:70vw;max-height:40vh;overflow-y:auto;padding:6px;border-radius:14px;' +
+      'background:rgba(28,28,30,.96);color:#fff;font:14px/1.3 system-ui,sans-serif;box-shadow:0 4px 20px rgba(0,0,0,.5);touch-action:pan-y';
+    const head = document.createElement('div');
+    head.textContent = T.saveTo;
+    head.style.cssText = 'padding:6px 10px;font-size:12px;opacity:.65';
+    el.appendChild(head);
+    document.body.appendChild(el);
+    place(); keepOpen();
+    el.addEventListener('touchstart', keepOpen, { passive: true });
+    let list, mine;
+    try { [list, mine] = await Promise.all([loadColls(), memberOf(id)]); } catch (_) { if (panel === el) closePicker(); return; }
+    if (panel !== el) return;
+    if (!list.length) { closePicker(); return; }
+    for (const c of list) {
+      const row = document.createElement('div');
+      const mark = document.createElement('span');
+      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;border-radius:10px';
+      mark.style.cssText = 'width:18px;text-align:center;font-weight:bold';
+      const nm = document.createElement('span');
+      nm.textContent = c.name;
+      nm.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+      row.append(nm, mark);
+      const paint = () => { mark.textContent = mine.has(c.id) ? '✓' : ''; };
+      paint();
+      row.addEventListener('click', async (ev) => {
+        ev.stopPropagation(); keepOpen();
+        const has = mine.has(c.id);
+        has ? mine.delete(c.id) : mine.add(c.id); paint();
+        try {
+          await gql(has ? 'usePolarisMediaSaveToCollectionRemoveMediaMutation.graphql' : 'usePolarisMediaSaveToCollectionAddMediaMutation.graphql',
+            { input: { collection_id: c.id, media_id: id } });
+          toast((has ? T.removedFrom : T.addedTo) + c.name);
+        } catch (_) {
+          has ? mine.add(c.id) : mine.delete(c.id); paint();
+          toast(T.collFail);
+        }
+      });
+      el.appendChild(row);
+    }
+    place();
+  };
+  // a tap anywhere else closes it; so does moving to another reel
+  document.addEventListener('pointerdown', (e) => { if (panel && !panel.contains(e.target)) closePicker(); }, true);
 
   let busy = false;
   const toggle = async () => {
@@ -76,6 +173,7 @@
       if (was) await mutate('usePolarisSaveMediaUnsaveMutation.graphql', { media_id: id });
       else await mutate('usePolarisSaveMediaSaveMutation.graphql', { container_module: 'clips_viewer_clips_tab', inventory_source: 'media_or_ad', media_id: id });
       toast(was ? T.removed : T.saved);
+      if (!was) openPicker(id); else closePicker();
     } catch (e) {
       if (was !== undefined) { saved.set(id, was); changed(); }
       toast(T.fail);
@@ -90,6 +188,7 @@
     const code = codeNow();
     if (code === lastCode) return;
     lastCode = code;
+    closePicker();
     clearTimeout(t);
     if (code && available()) t = setTimeout(() => { const id = idOf(code); if (!saved.has(id)) fetchState(id).catch(() => {}); }, 350);
     changed();
