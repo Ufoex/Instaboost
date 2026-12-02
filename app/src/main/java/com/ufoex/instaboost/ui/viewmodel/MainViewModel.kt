@@ -48,6 +48,8 @@ class MainViewModel(
             Script(true, R.raw.hide_app_banner, "hide_app_banner.js"),
             Script(true, R.raw.open_video, "open_video.js"),
             Script(settings.stickyNavbar.value, R.raw.sticky_navbar, "sticky_navbar.js"),
+            // Before reel_controls.js, which draws its button when window.__igSave exists.
+            Script(settings.reelControls.value, R.raw.reel_save, "reel_save.js"),
             Script(settings.reelControls.value, R.raw.reel_controls, "reel_controls.js"),
             Script(settings.reelControls.value && settings.reelGestures.value, R.raw.reel_gestures, "reel_gestures.js"),
             // Before reel_transition.js: it looks for window.__igNativeReels when it loads.

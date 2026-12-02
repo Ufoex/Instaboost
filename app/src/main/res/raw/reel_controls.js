@@ -92,9 +92,11 @@
     const FIT_FILL = 'M19 12h-2v3h-3v2h5v-5zM7 9h3V7H5v5h2V9zm14-6H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16.01H3V4.99h18v14.02z';
     const HEADSET = 'M12 1c-4.97 0-9 4.03-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2c0-3.87 3.13-7 7-7s7 3.13 7 7v2h-4v8h3c1.66 0 3-1.34 3-3v-7c0-4.97-4.03-9-9-9z';
     const SKIP_NEXT = 'M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z';
+    const BOOKMARK = 'M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z';
+    const BOOKMARK_ON = 'M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z';
     // Resize option from the settings (prepended by the app): off = no fit button and no resizing.
     const FIT = !!(window.__mbReel && window.__mbReel.fit);
-    let animT, hideBtn, fitBtn, autoBtn, audioBtn, hideOn = false, fit = null, hasMarks = false, offAt = 0, lastV = null, lastMark = 0;
+    let animT, hideBtn, fitBtn, autoBtn, audioBtn, saveBtn, hideOn = false, fit = null, hasMarks = false, offAt = 0, lastV = null, lastMark = 0;
 
     // Centre-screen feedback: the icon of the option that was just toggled, fading out in ~1 s.
     // A slash over it means "off".
@@ -147,12 +149,12 @@
         'html.mb-fit-cover video{object-fit:cover !important}';
     document.head.appendChild(style);
     // Button feedback: shrink while pressed, small bounce on tap.
-    style.textContent += '#mb-reel-hide,#mb-reel-fit,#mb-reel-auto,#mb-reel-audio,#ib-download{transition:transform .12s ease-out,background .2s,left .2s ease,top .2s ease,translate .2s ease,opacity .3s ease}' +
+    style.textContent += '#mb-reel-hide,#mb-reel-fit,#mb-reel-auto,#mb-reel-audio,#mb-reel-save,#ib-download{transition:transform .12s ease-out,background .2s,left .2s ease,top .2s ease,translate .2s ease,opacity .3s ease}' +
         // hide mode: only the eye is left, the other buttons fade out and stop taking taps
-        'html.mb-hide-reel-ui #mb-reel-fit,html.mb-hide-reel-ui #mb-reel-auto,html.mb-hide-reel-ui #mb-reel-audio,html.mb-hide-reel-ui #ib-download{opacity:0 !important;pointer-events:none !important}' +
-        '#mb-reel-hide:active,#mb-reel-fit:active,#mb-reel-auto:active,#mb-reel-audio:active{transform:scale(.82);background:rgba(255,255,255,.28) !important}';
+        'html.mb-hide-reel-ui #mb-reel-fit,html.mb-hide-reel-ui #mb-reel-auto,html.mb-hide-reel-ui #mb-reel-audio,html.mb-hide-reel-ui #mb-reel-save,html.mb-hide-reel-ui #ib-download{opacity:0 !important;pointer-events:none !important}' +
+        '#mb-reel-hide:active,#mb-reel-fit:active,#mb-reel-auto:active,#mb-reel-audio:active,#mb-reel-save:active{transform:scale(.82);background:rgba(255,255,255,.28) !important}';
     document.addEventListener('click', (e) => {
-        const b = e.target.closest && e.target.closest('#mb-reel-hide,#mb-reel-fit,#mb-reel-auto,#mb-reel-audio');
+        const b = e.target.closest && e.target.closest('#mb-reel-hide,#mb-reel-fit,#mb-reel-auto,#mb-reel-audio,#mb-reel-save');
         if (b) b.animate([{ transform: 'scale(.8)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' });
     }, true);
 
@@ -447,6 +449,32 @@
         document.body.appendChild(audioBtn);
     };
 
+    // Save / unsave the reel (reel_save.js): the bookmark is filled while the reel on screen is saved.
+    const paintSave = () => {
+        if (!saveBtn || !window.__igSave) return;
+        const d = window.__igSave.state() ? BOOKMARK_ON : BOOKMARK;
+        if (saveBtn.__d !== d) { saveBtn.__d = d; saveBtn.innerHTML = svg(d); }
+    };
+    const buildSaveBtn = () => {
+        saveBtn = document.createElement('div');
+        saveBtn.id = 'mb-reel-save';
+        saveBtn.style.cssText = 'position:fixed;z-index:2147483000;width:40px;height:40px;border-radius:50%;' +
+            'background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;';
+        saveBtn.innerHTML = svg(BOOKMARK);
+        saveBtn.__d = BOOKMARK;
+        ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup']
+            .forEach(t => saveBtn.addEventListener(t, e => e.stopPropagation()));
+        saveBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!window.__igSave) return;
+            const wasSaved = !!window.__igSave.state();
+            window.__igSave.toggle();
+            flash(wasSaved ? BOOKMARK : BOOKMARK_ON, false);
+        });
+        document.body.appendChild(saveBtn);
+        window.__igSave.onChange(paintSave);
+    };
+
     const buildHideBtn = () => {
         hideBtn = document.createElement('div');
         hideBtn.id = 'mb-reel-hide';
@@ -514,7 +542,7 @@
     // to another cell of the grid, Save keeps the layout. Positions are cells, not pixels.
     // the layout is stored in localStorage and ignored when the shown buttons change
     // (a setting turned on or off), falling back to the default column; no per-set layouts.
-    const BTN_SEL = '#mb-reel-hide,#mb-reel-fit,#mb-reel-auto,#mb-reel-audio,#ib-download';
+    const BTN_SEL = '#mb-reel-hide,#mb-reel-fit,#mb-reel-auto,#mb-reel-audio,#mb-reel-save,#ib-download';
     const STEP = 48, HOLD = 450, LKEY = 'mbReelLayout', DLID = 'ib-download'; // DLID: download_content.js's button
     const es = (navigator.language || '').toLowerCase().indexOf('es') === 0;
     let editing = false, draft = null, drag = null, curItems = [], suppressUntil = 0, lp = null;
@@ -884,6 +912,12 @@
             const baseTop = 70 + 48, baseLeft = innerWidth - 55; // under download_content.js's button (top:70px; right:15px)
             const items = []; // the buttons shown, in default order (a column under the download button, eye last)
             if (dlBtn && dlBtn.classList.contains('visible')) items.push(dlBtn);
+            if (window.__igSave && window.__igSave.available()) {
+                if (!saveBtn || !saveBtn.isConnected) buildSaveBtn();
+                saveBtn.style.opacity = hideOn ? '0.35' : '1';
+                paintSave();
+                items.push(saveBtn);
+            } else if (saveBtn) saveBtn.style.display = 'none';
             if (FIT) {
                 if (!fitBtn || !fitBtn.isConnected) buildFitBtn();
                 fitBtn.style.opacity = hideOn ? '0.35' : '1';
@@ -914,6 +948,7 @@
             if (fitBtn) fitBtn.style.display = 'none';
             if (autoBtn) autoBtn.style.display = 'none';
             if (audioBtn) audioBtn.style.display = 'none';
+            if (saveBtn) saveBtn.style.display = 'none';
             if (fit !== null) setFit(null);
             if (hideOn) {
                 hideOn = false;
