@@ -5,8 +5,7 @@
 // from its data modules. If any of that is missing (the site changed), window.__igSave.available() is false and no button is drawn.
 // Tapping the button on a reel that is not saved opens a small window next to it that lists the user's collections (what the desktop site shows above its own save
 // button when the pointer rests on it, but touch has no hover): a tap saves the reel into a collection or takes it out. It uses the
-// desktop site's own operations (PolarisSavedCollectionPickerQuery, PolarisClipsViewerContainerSeedMediaQuery for the collections
-// the reel is already in, PolarisAPIEditCollectionAdd/RemoveMediaMutation), which the mobile site also carries.
+// desktop site's own operations (PolarisSavedCollectionPickerQuery, usePolarisMediaSaveToCollectionAdd/RemoveMediaMutation), which the mobile site also carries.
 (function() {
   if (window.__igSave) return;
   const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
@@ -77,12 +76,6 @@
 
 
   // ---- collections window ----
-  const find = (o, k, d) => {
-    if (!o || typeof o !== 'object' || (d || 0) > 8) return undefined;
-    if (k in o) return o[k];
-    for (const v of Object.values(o)) { const r = find(v, k, (d || 0) + 1); if (r !== undefined) return r; }
-    return undefined;
-  };
   let colls = null;                                   // [{ id, name }], loaded once (the "all posts" one is not a collection)
   const loadColls = async () => {
     if (colls) return colls;
@@ -90,11 +83,6 @@
     const edges = (((d.viewer || {}).media_collections || {}).edges) || [];
     colls = edges.map(e => e.node).filter(n => n && n.collection_id && n.collection_name).map(n => ({ id: String(n.collection_id), name: n.collection_name }));
     return colls;
-  };
-  const memberOf = async (id) => {
-    const d = await gql('PolarisClipsViewerContainerSeedMediaQuery.graphql', { mediaId: id });
-    const ids = find(d, 'saved_collection_ids');
-    return new Set((Array.isArray(ids) ? ids : []).map(String));
   };
 
   let panel = null, panelId = null, panelTimer = 0;
@@ -112,9 +100,10 @@
   };
   const openPicker = async (id) => {
     closePicker();
-    panelId = id;
+    let list;
+    try { list = await loadColls(); } catch (_) { return; }                         // nothing is drawn until it can be drawn whole
+    const mine = new Set();                                                          // a reel that is not saved is in no collection
     const el = document.createElement('div');
-    panel = el;
     el.id = 'mb-save-panel';
     el.style.cssText = 'position:fixed;z-index:2147483200;min-width:190px;max-width:70vw;max-height:40vh;overflow-y:auto;padding:6px;border-radius:14px;' +
       'background:rgba(28,28,30,.96);color:#fff;font:14px/1.3 system-ui,sans-serif;box-shadow:0 4px 20px rgba(0,0,0,.5);touch-action:pan-y';
@@ -122,12 +111,7 @@
     head.textContent = T.saveTo;
     head.style.cssText = 'padding:6px 10px;font-size:12px;opacity:.65';
     el.appendChild(head);
-    document.body.appendChild(el);
-    place(); keepOpen();
     el.addEventListener('touchstart', keepOpen, { passive: true });
-    let list, mine;
-    try { [list, mine] = await Promise.all([loadColls(), memberOf(id)]); } catch (_) { if (panel === el) closePicker(); return; }
-    if (panel !== el) return;
     // a collection is chosen on a reel that is not saved yet: it is saved first
     const ensureSaved = async () => {
       if (saved.get(id)) return;
@@ -166,7 +150,9 @@
       });
       el.appendChild(row);
     }
-    place();
+    document.body.appendChild(el);
+    panel = el; panelId = id;
+    place(); keepOpen();
   };
   // a tap anywhere else closes it; so does moving to another reel
   document.addEventListener('pointerdown', (e) => { if (panel && !panel.contains(e.target) && !(e.target.closest && e.target.closest('#mb-reel-save'))) closePicker(); }, true);
@@ -184,7 +170,7 @@
     let was;
     try {
       was = saved.has(id) ? saved.get(id) : await fetchState(id);
-      if (!was) { openPicker(id); return; }
+      if (!was) { await openPicker(id); return; }
       saved.set(id, false); changed();                                             // shown at once, undone if it fails
       await mutate('usePolarisSaveMediaUnsaveMutation.graphql', { media_id: id });
       toast(T.removed);
@@ -204,7 +190,7 @@
     lastCode = code;
     closePicker();
     clearTimeout(t);
-    if (code && available()) t = setTimeout(() => { const id = idOf(code); if (!saved.has(id)) fetchState(id).catch(() => {}); }, 350);
+    if (code && available()) t = setTimeout(() => { const id = idOf(code); if (!saved.has(id)) fetchState(id).catch(() => {}); loadColls().catch(() => {}); }, 350);   // the list is kept for when the window opens
     changed();
   }, 200);
 
