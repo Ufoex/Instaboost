@@ -1,3 +1,33 @@
+## Instaboost v1.0.18
+
+<!-- lang:en -->
+### What's new
+
+- **Videos open in the reels viewer again**, from the feed and also from a profile grid. Videos inside a multi-photo post keep playing where they are.
+- **Open and close animations.** Photos and videos grow from the place you tapped, and shrink back into it when you go back.
+- **Double tap takes the like back.** A second double tap on a reel you already liked removes the like, with a broken heart.
+- **Back cancels a video that is still loading.**
+
+### Fixes
+
+- Opening a second video from the feed no longer shows the previous one.
+- Going back to a profile keeps your place instead of jumping to the top.
+- Instagram's "Use app" bar is closed as soon as it shows.
+
+<!-- lang:es -->
+### Novedades
+
+- **Los videos vuelven a abrirse en el visor de reels**, desde el feed y también desde la cuadrícula de un perfil. Los videos de una publicación con varias fotos se siguen reproduciendo donde están.
+- **Animaciones al abrir y cerrar.** Las fotos y los videos crecen desde donde los tocas y vuelven a encogerse ahí al regresar.
+- **El doble toque quita el like.** Un segundo doble toque en un reel que ya te gusta quita el like, con un corazón roto.
+- **Atrás cancela un video que todavía está cargando.**
+
+### Correcciones
+
+- Al abrir un segundo video desde el feed ya no aparece el anterior.
+- Al volver a un perfil te quedas donde estabas, en lugar de subir al principio.
+- La barra "Usar app" de Instagram se cierra en cuanto aparece.
+
 ## Instaboost v1.0.16
 
 <!-- lang:en -->

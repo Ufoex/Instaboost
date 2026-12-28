@@ -25,7 +25,7 @@ Instaboost is a light Android client for Instagram. It wraps the mobile Instagra
 
 - Hide stories, suggested posts, people you may know, Reels and AI-labelled posts.
 - Block sponsored posts and trackers.
-- Reel viewer: tap to pause, hold to play faster, double tap in the middle to like and on the sides to skip, auto-scroll, sound always on, movable buttons, a seek bar and a hide-icons mode.
+- Reel viewer: tap to pause, hold to play faster, double tap in the middle to like or unlike and on the sides to skip, auto-scroll, sound always on, movable buttons, a seek bar and a hide-icons mode.
 - Tap a video in the feed to open it full screen.
 - Download photos, carousels and reels.
 - Direct messages in their own layer, app lock, share to the app, launcher shortcuts.
