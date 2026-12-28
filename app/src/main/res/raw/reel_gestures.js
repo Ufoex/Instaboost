@@ -63,14 +63,14 @@
     // the one on screen.
     // Instagram's mobile site does not like on a double tap (its tap only turns the sound on or off), so the
     // like is done here: the heart of the reel on screen, in the right-hand rail. Its label tells whether it is
-    // already liked ("Me gusta" / "Quitar Me gusta", and the other languages' equivalents).
+    // already liked ("Me gusta" / "Ya no me gusta", and the other languages' equivalents).
     const likeButton = () => {
         let best = null, bestDist = Infinity;
         document.querySelectorAll('svg[aria-label]').forEach(svg => {
             const r = svg.getBoundingClientRect();
             const cy = (r.top + r.bottom) / 2;
             if (!r.width || r.left < innerWidth * 0.6 || cy < 0 || cy > innerHeight) return;
-            if (!/^(me gusta|like|quitar me gusta|unlike|j.aime|je n.aime plus|gef.llt mir|gef.llt mir nicht mehr|mi piace|non mi piace pi.)$/i.test(svg.getAttribute('aria-label').trim())) return;
+            if (!/^(me gusta|like|ya no me gusta|quitar me gusta|unlike|j.aime|je n.aime plus|gef.llt mir|gef.llt mir nicht mehr|mi piace|non mi piace pi.)$/i.test(svg.getAttribute('aria-label').trim())) return;
             const d = Math.abs(cy - innerHeight / 2);
             if (d < bestDist) { bestDist = d; best = svg; }
         });
@@ -78,14 +78,13 @@
     };
     const isLiked = (b) => {
         const svg = b.querySelector('svg[aria-label]');
-        return !!svg && /^(quitar me gusta|unlike|je n.aime plus|gef.llt mir nicht mehr|non mi piace pi.)$/i.test(svg.getAttribute('aria-label').trim());
+        return !!svg && /^(ya no me gusta|quitar me gusta|unlike|je n.aime plus|gef.llt mir nicht mehr|non mi piace pi.)$/i.test(svg.getAttribute('aria-label').trim());
     };
     // Our own animations, on <body>: Facebook's live inside the action rail, which hide mode makes
     // invisible, so they would never show there.
     const ICON = {
-        up: ['M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z', '#1877f2'],
-        down: ['M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z', '#cfd2d6'],
         heart: ['M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z', '#ff3040'],
+        broken: ['M7.5 3C4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L11 20.45 10 16l3-3.500-4-3.500 2-4.300C9.900 3.650 8.800 3 7.500 3zM16.5 3c-1.300 0-2.600.500-3.600 1.400L11.200 8.800l4 3.500-3 3.700.700 4.700C18.600 15.900 22 12.500 22 8.500 22 5.420 19.580 3 16.500 3z', '#ff3040'],
         fwd: ['M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z', '#ffffff'],
         back: ['M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z', '#ffffff']
     };
@@ -110,8 +109,9 @@
     // Double tap in the middle: like, or take the like back when the reel already has one.
     const likeReel = (x, y) => {
         const b = likeButton();
-        if (b && !isLiked(b)) b.click();            // like once; a double tap never takes the like back
-        pop(x, y, 'heart', '', 0);
+        const liked = b && isLiked(b);
+        if (b) b.click();                           // like, or take it back
+        pop(x, y, liked ? 'broken' : 'heart', '', 0);
     };
     // Which third of the screen: -1 left (back), 0 middle (like), 1 right (forward).
     const zoneOf = (x) => x < innerWidth / 3 ? -1 : x > innerWidth * 2 / 3 ? 1 : 0;

@@ -108,6 +108,8 @@
 // Scroll to top on back-press at feed
 (() => {
     window.backHandlerNB = () => {
+        if (window.__igCancelOpen && window.__igCancelOpen()) return "true";
+
         // The reels viewer opened from a feed video (open_video.js) is a page change without a
         // reload, which the app's own history check does not see: Back is handled here.
         if (window.__igFromFeed && /^\/reels\//.test(location.pathname)) {
